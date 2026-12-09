@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Authentication Required', null, null)}"></head>
+<body>
+<main class="mf-auth-wrap">
+    <section class="mf-auth-card" aria-labelledby="unauth-heading">
+        <span class="mf-badge mf-badge-warning" style="margin-bottom:12px;">401 UNAUTHORIZED</span>
+        <h1 id="unauth-heading" class="mf-page-title" style="margin-bottom:8px;">Authentication required</h1>
+        <p class="text-secondary" style="margin:0 0 18px;">You must sign in with an active workspace account to view this MeterFlow page.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a th:href="@{/login}" class="mf-btn mf-btn-primary">Sign in</a>
+            <a th:href="@{/register}" class="mf-btn mf-btn-secondary">Register organization</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

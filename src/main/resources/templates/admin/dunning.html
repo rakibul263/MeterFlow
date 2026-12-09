@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage Day 1/3/7 dunning retries, suspensions, reactivations, and write-offs.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-dunning.js')}">
+
+<div id="page-actions">
+    <button th:if="${ctx.canBillingManage}" type="button" id="run-due-retries-btn" class="mf-btn mf-btn-primary">Run Due Retries</button>
+</div>
+
+<div id="page-content">
+    <div class="mf-card mf-section">
+        <form id="dun-filter-form" class="mf-filter-bar">
+            <div class="mf-field"><label for="dun-cust-filter">Customer UUID</label><input id="dun-cust-filter" class="mf-input mono"/></div>
+            <div class="mf-field">
+                <label for="dun-state-filter">Dunning State</label>
+                <select id="dun-state-filter" class="mf-select">
+                    <option value="">All</option>
+                    <option value="OPEN">OPEN</option>
+                    <option value="RETRY_SCHEDULED">RETRY_SCHEDULED</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                    <option value="RESOLVED">RESOLVED</option>
+                    <option value="WRITTEN_OFF">WRITTEN_OFF</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;"><button type="submit" class="mf-btn mf-btn-primary">Filter</button></div>
+        </form>
+        <div id="dunning-table"></div>
+        <div id="dunning-pagination"></div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage personal profile details, password security, and active customer context.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-settings.js')}">
+
+<div id="page-content">
+    <div class="mf-grid mf-grid-2">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">My Profile &amp; Security</h2></div>
+            <div id="ps-me-err" style="margin-bottom:10px;"></div>
+            <form id="ps-me-form" class="mf-form-grid" style="margin-bottom:14px;">
+                <div class="mf-field"><label for="ps-first">First Name</label><input id="ps-first" class="mf-input"/></div>
+                <div class="mf-field"><label for="ps-last">Last Name</label><input id="ps-last" class="mf-input"/></div>
+                <div class="mf-field" style="grid-column:1 / -1;"><label for="ps-disp">Display Name</label><input id="ps-disp" class="mf-input"/></div>
+                <div><button type="submit" class="mf-btn mf-btn-primary">Update Profile</button></div>
+            </form>
+            <form id="ps-pw-form" class="mf-form-grid">
+                <div class="mf-field"><label for="ps-cur-pw">Current Password</label><input id="ps-cur-pw" type="password" class="mf-input" required/></div>
+                <div class="mf-field"><label for="ps-new-pw">New Password (min 12 chars)</label><input id="ps-new-pw" type="password" minlength="12" class="mf-input" required/></div>
+                <div><button type="submit" class="mf-btn mf-btn-danger">Change Password</button></div>
+            </form>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Active Workspace &amp; Customer Context</h2></div>
+            <dl class="mf-dl" style="margin-bottom:16px;" th:if="${ctx.activeOrganization != null}">
+                <dt>Organization</dt><dd th:text="${ctx.activeOrganization.name}">Org</dd>
+                <dt>Role</dt><dd th:text="${ctx.role != null ? ctx.role.name() : 'PLATFORM_ADMIN'}">ROLE</dd>
+                <dt>Selected Customer UUID</dt><dd class="mono" th:text="${ctx.selectedCustomerId != null ? ctx.selectedCustomerId : 'Default'}">None</dd>
+            </dl>
+            <form th:action="@{/ui/context/organization}" method="post" class="mf-filter-bar">
+                <input type="hidden" name="organizationId" th:value="${ctx.activeOrganizationId}"/>
+                <input type="hidden" name="returnTo" value="/portal"/>
+                <div class="mf-field">
+                    <label for="ps-switch-cust">Switch Active Customer UUID</label>
+                    <input id="ps-switch-cust" name="customerId" type="text" class="mf-input mono" th:value="${ctx.selectedCustomerId}" placeholder="Customer UUID"/>
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                    <button type="submit" class="mf-btn mf-btn-secondary">Apply Customer Context</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Application Error', null, null)}"></head>
+<body>
+<main class="mf-auth-wrap">
+    <section class="mf-auth-card" aria-labelledby="err-heading">
+        <span class="mf-badge mf-badge-danger" style="margin-bottom:12px;"
+              th:text="${status != null ? 'HTTP ' + status : (statusCode != null ? 'HTTP ' + statusCode : 'ERROR')}">ERROR</span>
+        <h1 id="err-heading" class="mf-page-title" style="margin-bottom:8px;"
+            th:text="${errorTitle != null ? errorTitle : 'Unable to complete request'}">Unable to complete request</h1>
+        <p class="text-secondary" style="margin:0 0 18px;"
+           th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred or the requested page was not found.'}">
+            An unexpected error occurred.
+        </p>
+        <a th:href="@{/}" class="mf-btn mf-btn-primary">Return to workspace</a>
+    </section>
+</main>
+</body>
+</html>

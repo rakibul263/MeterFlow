@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Inspect windowed aggregations, revision histories, source event traces, and run recomputation/reconciliation.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-aggregations.js')}">
+
+<div id="page-content">
+    <section th:if="${ctx.canBillingManage}" class="mf-card mf-section">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Window Recompute / Reconciliation</h2>
+        </div>
+        <div id="recompute-error" style="margin-bottom:10px;"></div>
+        <form id="recompute-form" class="mf-form-grid">
+            <div class="mf-field">
+                <label for="rec-cust-id">Customer UUID<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="rec-cust-id" type="text" class="mf-input mono" required th:value="${ctx.selectedCustomerId}"/>
+            </div>
+            <div class="mf-field">
+                <label for="rec-metric-id">Metric<span class="mf-req" aria-hidden="true">*</span></label>
+                <select id="rec-metric-id" class="mf-select" required></select>
+            </div>
+            <div class="mf-field">
+                <label for="rec-granularity">Granularity<span class="mf-req" aria-hidden="true">*</span></label>
+                <select id="rec-granularity" class="mf-select" required>
+                    <option value="HOURLY">HOURLY</option>
+                    <option value="DAILY" selected>DAILY</option>
+                    <option value="MONTHLY">MONTHLY</option>
+                </select>
+            </div>
+            <div class="mf-field">
+                <label for="rec-start">Window Start (UTC ISO-8601)<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="rec-start" type="text" class="mf-input mono" required placeholder="2026-12-01T00:00:00Z"/>
+            </div>
+            <div class="mf-field">
+                <label for="rec-end">Window End (UTC ISO-8601)<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="rec-end" type="text" class="mf-input mono" required placeholder="2026-12-02T00:00:00Z"/>
+            </div>
+            <div class="mf-field" style="justify-content:flex-end;">
+                <label style="display:flex;gap:8px;align-items:center;">
+                    <input id="rec-only" type="checkbox"/> Read-only reconciliation check
+                </label>
+                <button type="submit" class="mf-btn mf-btn-primary" style="margin-top:6px;">Execute Run</button>
+            </div>
+        </form>
+        <div id="recompute-result" style="margin-top:10px;"></div>
+    </section>
+
+    <div class="mf-card">
+        <form id="agg-filter-form" class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="agg-cust-filter">Customer UUID</label>
+                <input id="agg-cust-filter" type="text" class="mf-input mono"/>
+            </div>
+            <div class="mf-field">
+                <label for="agg-granularity-filter">Granularity</label>
+                <select id="agg-granularity-filter" class="mf-select">
+                    <option value="">All</option>
+                    <option value="HOURLY">HOURLY</option>
+                    <option value="DAILY">DAILY</option>
+                    <option value="MONTHLY">MONTHLY</option>
+                    <option value="BILLING_PERIOD">BILLING_PERIOD</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Filter</button>
+            </div>
+        </form>
+        <div id="aggregations-table"></div>
+        <div id="aggregations-pagination"></div>
+    </div>
+</div>
+
+</body>
+</html>

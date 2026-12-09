@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Review payment history, attempt statuses, account standing, and any active dunning retries.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-payments.js')}">
+
+<div id="page-content">
+    <div class="mf-alert mf-alert-info mf-section" role="note">
+        <strong>Sandbox Mock Provider:</strong> Payments submitted through this portal are processed by MeterFlow's deterministic local mock payment provider for testing. No real cards or external processors are charged.
+    </div>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Account Standing &amp; Retries</h2></div>
+        <div id="pp-standing"></div>
+    </section>
+
+    <section class="mf-card">
+        <div class="mf-card-header"><h2 class="mf-card-title">Payment History</h2></div>
+        <div id="pp-payments-table"></div>
+        <div id="pp-payments-pag"></div>
+    </section>
+</div>
+
+</body>
+</html>

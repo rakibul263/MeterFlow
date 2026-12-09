@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Directory of billed customers, active subscriptions, standing, and multi-currency receivables.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-customers.js')}">
+
+<div id="page-content">
+    <div class="mf-card">
+        <form id="customers-filter-form" class="mf-filter-bar" role="search">
+            <div class="mf-field">
+                <label for="cust-query">Customer ID Search</label>
+                <input id="cust-query" type="text" class="mf-input mono" placeholder="Partial or full Customer UUID"/>
+            </div>
+            <div class="mf-field">
+                <label for="cust-standing">Payment Standing</label>
+                <select id="cust-standing" class="mf-select">
+                    <option value="">All standings</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="PAST_DUE">PAST_DUE</option>
+                    <option value="SUSPENDED">SUSPENDED</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Filter</button>
+                <button type="button" id="cust-reset-btn" class="mf-btn mf-btn-secondary">Reset</button>
+            </div>
+        </form>
+
+        <div id="customers-table"></div>
+        <div id="customers-pagination"></div>
+    </div>
+</div>
+
+</body>
+</html>

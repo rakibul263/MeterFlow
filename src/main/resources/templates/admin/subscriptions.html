@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Provision customer subscriptions against published plan versions and inspect active billing cycles.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-subscriptions.js')}">
+
+<div id="page-actions">
+    <button th:if="${ctx.canBillingManage}" type="button" id="toggle-sub-form-btn" class="mf-btn mf-btn-primary">New Subscription</button>
+</div>
+
+<div id="page-content">
+    <section th:if="${ctx.canBillingManage}" id="sub-form-card" class="mf-card mf-section" hidden>
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Provision Customer Subscription</h2>
+            <button type="button" id="cancel-sub-form-btn" class="mf-btn mf-btn-ghost mf-btn-sm">Cancel</button>
+        </div>
+        <div id="sub-form-error" style="margin-bottom:10px;"></div>
+        <form id="sub-create-form">
+            <div class="mf-form-grid">
+                <div class="mf-field">
+                    <label for="sub-cust-id">Customer UUID<span class="mf-req" aria-hidden="true">*</span></label>
+                    <input id="sub-cust-id" type="text" class="mf-input mono" required th:value="${ctx.selectedCustomerId}"/>
+                </div>
+                <div class="mf-field">
+                    <label for="sub-plan-select">Pricing Plan<span class="mf-req" aria-hidden="true">*</span></label>
+                    <select id="sub-plan-select" class="mf-select" required></select>
+                </div>
+                <div class="mf-field">
+                    <label for="sub-ver-select">Published Version<span class="mf-req" aria-hidden="true">*</span></label>
+                    <select id="sub-ver-select" class="mf-select" required></select>
+                </div>
+                <div class="mf-field">
+                    <label for="sub-seats">Seat Count<span class="mf-req" aria-hidden="true">*</span></label>
+                    <input id="sub-seats" type="number" min="1" value="1" class="mf-input num" required/>
+                </div>
+                <div class="mf-field">
+                    <label style="display:flex;gap:8px;align-items:center;margin-top:20px;">
+                        <input id="sub-trial-chk" type="checkbox"/> Start with Trial
+                    </label>
+                </div>
+                <div class="mf-field">
+                    <label for="sub-trial-days">Trial Days</label>
+                    <input id="sub-trial-days" type="number" min="1" value="14" class="mf-input num"/>
+                </div>
+            </div>
+            <div style="margin-top:14px;">
+                <button type="submit" class="mf-btn mf-btn-primary">Create Subscription</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="mf-card">
+        <form id="subs-filter-form" class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="sub-cust-filter">Customer UUID</label>
+                <input id="sub-cust-filter" type="text" class="mf-input mono"/>
+            </div>
+            <div class="mf-field">
+                <label for="sub-status-filter">Status</label>
+                <select id="sub-status-filter" class="mf-select">
+                    <option value="">All</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="TRIALING">TRIALING</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="PAUSED">PAUSED</option>
+                    <option value="PAST_DUE">PAST_DUE</option>
+                    <option value="CANCELLED">CANCELLED</option>
+                    <option value="EXPIRED">EXPIRED</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Filter</button>
+            </div>
+        </form>
+        <div id="subscriptions-table"></div>
+        <div id="subscriptions-pagination"></div>
+    </div>
+</div>
+
+</body>
+</html>

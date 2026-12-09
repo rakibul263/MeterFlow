@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Review active pricing plans, seat allocations, trial status, renewal dates, and change history.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-subscriptions.js')}">
+
+<div id="page-content">
+    <section class="mf-card">
+        <div class="mf-card-header"><h2 class="mf-card-title">Customer Subscriptions</h2></div>
+        <div id="portal-sub-list"></div>
+    </section>
+</div>
+
+</body>
+</html>

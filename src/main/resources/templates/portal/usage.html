@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Explore historical aggregated usage quantities per billable metric and UTC time window.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-usage.js')}">
+
+<div id="page-content">
+    <div class="mf-card mf-section">
+        <form id="portal-usage-filter" class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="pu-metric">Metric Code</label>
+                <input id="pu-metric" type="text" class="mf-input mono" placeholder="All metrics (e.g. API_REQUESTS)"/>
+            </div>
+            <div class="mf-field">
+                <label for="pu-gran">Window Granularity</label>
+                <select id="pu-gran" class="mf-select">
+                    <option value="">All</option>
+                    <option value="HOURLY">HOURLY</option>
+                    <option value="DAILY">DAILY</option>
+                    <option value="MONTHLY">MONTHLY</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Apply Filter</button>
+            </div>
+        </form>
+        <div id="portal-usage-chart-box" class="mf-section"></div>
+        <div id="portal-usage-table"></div>
+    </div>
+</div>
+
+</body>
+</html>

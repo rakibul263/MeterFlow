@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'View currency-isolated prepaid credit balances, expiration grants, ledger movements, and credit notes.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-credits.js')}">
+
+<div id="page-content">
+    <section class="mf-section">
+        <div id="pc-balances" class="mf-grid mf-grid-3"></div>
+    </section>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Prepaid Grants &amp; Expirations</h2></div>
+            <div id="pc-grants-table"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Credit Notes</h2></div>
+            <div id="pc-notes-table"></div>
+        </section>
+    </div>
+
+    <section class="mf-card">
+        <div class="mf-card-header"><h2 class="mf-card-title">Immutable Credit Ledger Statement</h2></div>
+        <div id="pc-ledger-table"></div>
+    </section>
+</div>
+
+</body>
+</html>

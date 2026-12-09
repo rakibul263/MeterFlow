@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage commercial pricing plans in BDT or USD and drill into immutable plan versions.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-pricing-plans.js')}">
+
+<div id="page-actions">
+    <button th:if="${ctx.canBillingManage}" type="button" id="toggle-plan-form-btn" class="mf-btn mf-btn-primary">New Pricing Plan</button>
+</div>
+
+<div id="page-content">
+    <section th:if="${ctx.canBillingManage}" id="plan-form-card" class="mf-card mf-section" hidden>
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Create Pricing Plan</h2>
+            <button type="button" id="cancel-plan-form-btn" class="mf-btn mf-btn-ghost mf-btn-sm">Cancel</button>
+        </div>
+        <div id="plan-form-error" style="margin-bottom:10px;"></div>
+        <form id="plan-form" class="mf-form-grid">
+            <div class="mf-field">
+                <label for="plan-code">Plan Code<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="plan-code" type="text" class="mf-input mono" required placeholder="PRO_USAGE_USD"/>
+            </div>
+            <div class="mf-field">
+                <label for="plan-name">Plan Name<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="plan-name" type="text" class="mf-input" required placeholder="Pro AI Usage Plan"/>
+            </div>
+            <div class="mf-field">
+                <label for="plan-currency">Currency<span class="mf-req" aria-hidden="true">*</span></label>
+                <select id="plan-currency" class="mf-select" required>
+                    <option value="USD">USD ($)</option>
+                    <option value="BDT">BDT (৳)</option>
+                </select>
+            </div>
+            <div class="mf-field">
+                <label for="plan-desc">Description</label>
+                <input id="plan-desc" type="text" class="mf-input" placeholder="Monthly platform + metered AI tokens"/>
+            </div>
+            <div style="grid-column:1 / -1;">
+                <button type="submit" class="mf-btn mf-btn-primary">Create Logical Plan</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="mf-card">
+        <form id="plans-filter-form" class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="plans-currency-filter">Currency</label>
+                <select id="plans-currency-filter" class="mf-select">
+                    <option value="">All currencies</option>
+                    <option value="USD">USD</option>
+                    <option value="BDT">BDT</option>
+                </select>
+            </div>
+            <div class="mf-field">
+                <label for="plans-status-filter">Plan Status</label>
+                <select id="plans-status-filter" class="mf-select">
+                    <option value="">All</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Filter</button>
+            </div>
+        </form>
+        <div id="pricing-plans-table"></div>
+        <div id="pricing-plans-pagination"></div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage immutable prepaid credit ledgers, grants, credit notes, disputes, and late-event adjustments.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-credits.js')}">
+
+<div id="page-content">
+    <div class="mf-card mf-section">
+        <div class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="cred-cust-select">Customer Account</label>
+                <select id="cred-cust-select" class="mf-select"></select>
+            </div>
+            <div class="mf-field">
+                <label for="cred-cust-uuid">Or Customer UUID</label>
+                <input id="cred-cust-uuid" type="text" class="mf-input mono" th:value="${ctx.selectedCustomerId}"/>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;">
+                <button type="button" id="cred-load-btn" class="mf-btn mf-btn-primary">Load Customer Credits</button>
+                <button th:if="${ctx.canBillingManage}" type="button" id="cred-expire-btn" class="mf-btn mf-btn-secondary">Run Expirations</button>
+            </div>
+        </div>
+        <div id="cred-accounts-summary" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Append-Only Credit Ledger</h2></div>
+            <div id="cred-ledger-table"></div>
+        </section>
+
+        <section th:if="${ctx.canBillingManage}" class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Issue Credit Grant / Funding Record</h2></div>
+            <div id="cred-grant-err" style="margin-bottom:10px;"></div>
+            <form id="cred-grant-form" class="mf-form-grid">
+                <div class="mf-field"><label for="cg-currency">Currency</label><select id="cg-currency" class="mf-select"><option value="USD">USD</option><option value="BDT">BDT</option></select></div>
+                <div class="mf-field"><label for="cg-amount">Amount<span class="mf-req">*</span></label><input id="cg-amount" type="number" step="0.01" min="0.01" class="mf-input num" required/></div>
+                <div class="mf-field"><label for="cg-cat">Category</label><select id="cg-cat" class="mf-select"><option value="PROMOTIONAL">PROMOTIONAL</option><option value="COMPENSATION">COMPENSATION</option><option value="MANUAL_ADJUSTMENT">MANUAL_ADJUSTMENT</option><option value="PURCHASED">PURCHASED</option><option value="OTHER">OTHER</option></select></div>
+                <div class="mf-field"><label for="cg-reason">Reason<span class="mf-req">*</span></label><input id="cg-reason" type="text" class="mf-input" required placeholder="Customer goodwill credit"/></div>
+                <div style="grid-column:1 / -1;"><button type="submit" class="mf-btn mf-btn-primary">Grant Credits</button></div>
+            </form>
+        </section>
+    </div>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Credit Notes</h2></div>
+            <div id="cred-notes-table"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Disputes &amp; Late Adjustments</h2></div>
+            <div id="cred-disputes-table"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

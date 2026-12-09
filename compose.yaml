@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: meterflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-meterflow}
+      POSTGRES_USER: ${DB_USERNAME:-meterflow}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-meterflow}
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - max_connections=100
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - timezone=UTC
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - meterflow_pgdata:/var/lib/postgresql/data
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-meterflow} -d ${DB_NAME:-meterflow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: meterflow-redis
+    restart: unless-stopped
+    # Non-authoritative cache: disable RDB/AOF disk snapshots and bound memory for 8 GB laptop safety
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 192mb
+      - --maxmemory-policy
+      - allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  meterflow-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: meterflow-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-meterflow}
+      DB_USERNAME: ${DB_USERNAME:-meterflow}
+      DB_PASSWORD: ${DB_PASSWORD:-meterflow}
+      DB_POOL_MAX_SIZE: ${DB_POOL_MAX_SIZE:-30}
+      DB_POOL_MIN_IDLE: ${DB_POOL_MIN_IDLE:-5}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_TIMEOUT: ${REDIS_TIMEOUT:-2s}
+      METERFLOW_REDIS_ENABLED: ${METERFLOW_REDIS_ENABLED:-true}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx1280m -Duser.timezone=UTC}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    mem_limit: 2048m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+volumes:
+  meterflow_pgdata:
+    driver: local

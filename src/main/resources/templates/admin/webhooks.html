@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage tenant webhook endpoints, signing secret rotations, delivery attempts, and manual replays.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-webhooks.js')}">
+
+<div id="page-actions">
+    <button th:if="${ctx.canIntegrationManage}" type="button" id="wh-dispatch-due-btn" class="mf-btn mf-btn-secondary">Dispatch Due Deliveries</button>
+</div>
+
+<div id="page-content">
+    <section th:if="${ctx.canIntegrationManage}" class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Register Webhook Endpoint</h2></div>
+        <div id="wh-form-err" style="margin-bottom:10px;"></div>
+        <form id="wh-create-form" class="mf-form-grid">
+            <div class="mf-field"><label for="wh-url">Endpoint URL<span class="mf-req">*</span></label><input id="wh-url" type="url" class="mf-input mono" required placeholder="https://example.com/webhooks/meterflow"/></div>
+            <div class="mf-field"><label for="wh-desc">Description</label><input id="wh-desc" type="text" class="mf-input" placeholder="Production billing listener"/></div>
+            <div class="mf-field" style="grid-column:1 / -1;">
+                <span style="font-size:12.5px;font-weight:600;">Subscribed Events<span class="mf-req">*</span></span>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;">
+                    <label><input type="checkbox" class="wh-ev" value="invoice.finalised" checked/> <span class="mono">invoice.finalised</span></label>
+                    <label><input type="checkbox" class="wh-ev" value="payment.failed" checked/> <span class="mono">payment.failed</span></label>
+                    <label><input type="checkbox" class="wh-ev" value="usage.threshold_reached" checked/> <span class="mono">usage.threshold_reached</span></label>
+                </div>
+            </div>
+            <div><button type="submit" class="mf-btn mf-btn-primary">Register Endpoint</button></div>
+        </form>
+    </section>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Registered Endpoints</h2></div>
+        <div id="wh-endpoints-table"></div>
+    </section>
+
+    <section class="mf-card">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Delivery Log &amp; Retries</h2>
+            <select id="wh-del-status" class="mf-select" style="width:auto;" aria-label="Filter deliveries by status">
+                <option value="">All</option>
+                <option value="PENDING">PENDING</option>
+                <option value="SUCCEEDED">SUCCEEDED</option>
+                <option value="RETRY_SCHEDULED">RETRY_SCHEDULED</option>
+                <option value="FAILED_PERMANENTLY">FAILED_PERMANENTLY</option>
+            </select>
+        </div>
+        <div id="wh-deliveries-table"></div>
+        <div id="wh-deliveries-pagination"></div>
+    </section>
+</div>
+
+</body>
+</html>

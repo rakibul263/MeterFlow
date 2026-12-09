@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle, ctx, workspace)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' · MeterFlow' : 'MeterFlow'}">MeterFlow</title>
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
+    <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta th:if="${ctx != null and ctx.activeOrganizationId != null}" name="mf-org-id" th:content="${ctx.activeOrganizationId}"/>
+    <meta th:if="${ctx != null and ctx.selectedCustomerId != null}" name="mf-customer-id" th:content="${ctx.selectedCustomerId}"/>
+    <meta th:if="${workspace != null}" name="mf-workspace" th:content="${workspace}"/>
+    <meta th:if="${ctx != null}" name="mf-role" th:content="${ctx.role != null ? ctx.role.name() : (ctx.isPlatformAdmin ? 'PLATFORM_ADMIN' : '')}"/>
+    <meta th:if="${ctx != null}" name="mf-can-billing" th:content="${ctx.canBillingManage}"/>
+    <meta th:if="${ctx != null}" name="mf-can-integrations" th:content="${ctx.canIntegrationManage}"/>
+    <meta th:if="${ctx != null}" name="mf-can-members" th:content="${ctx.canMemberManage}"/>
+    <meta th:if="${ctx != null}" name="mf-can-org-update" th:content="${ctx.canOrgUpdate}"/>
+    <meta th:if="${ctx != null}" name="mf-is-platform-admin" th:content="${ctx.isPlatformAdmin}"/>
+    <link rel="stylesheet" th:href="@{/css/meterflow.css}"/>
+</head>
+<body>
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/core/formatters.js}"></script>
+    <script th:src="@{/js/core/api-client.js}"></script>
+    <script th:src="@{/js/components/ui.js}"></script>
+    <script th:src="@{/js/components/charts.js}"></script>
+    <script th:src="@{/js/core/app-shell.js}"></script>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'In-app billing, payment, dunning, and budget threshold notifications for your workspace.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-notifications.js')}">
+
+<div id="page-content">
+    <section class="mf-card">
+        <form id="notif-filter-form" class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="notif-status">Filter Status</label>
+                <select id="notif-status" class="mf-select">
+                    <option value="">All notifications</option>
+                    <option value="UNREAD">UNREAD</option>
+                    <option value="READ">READ</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Filter</button>
+            </div>
+        </form>
+        <div id="portal-notif-table"></div>
+        <div id="portal-notif-pag"></div>
+    </section>
+</div>
+
+</body>
+</html>

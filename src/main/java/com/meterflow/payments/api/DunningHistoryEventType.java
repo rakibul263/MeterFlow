@@ -1,0 +1,15 @@
+package com.meterflow.payments.api;
+
+public enum DunningHistoryEventType {
+    DUNNING_STARTED,
+    RETRY_SCHEDULED,
+    RETRY_CLAIMED,
+    RETRY_SUCCEEDED,
+    RETRY_FAILED,
+    RETRY_UNCERTAIN,
+    RETRY_CANCELLED,
+    ESCALATED_TO_SUSPENDED,
+    MANUAL_RECOVERY,
+    CREDIT_RECOVERY,
+    WRITTEN_OFF
+}

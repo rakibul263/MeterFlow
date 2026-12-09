@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Live organization metrics, billing execution, payment exceptions, and usage activity.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-overview.js')}">
+
+<div id="page-actions">
+    <button type="button" id="admin-overview-refresh" class="mf-btn mf-btn-secondary">Refresh</button>
+    <a th:if="${ctx.canBillingManage}" th:href="@{/admin/billing-runs}" class="mf-btn mf-btn-primary">Run Billing</a>
+</div>
+
+<div id="page-content">
+    <section class="mf-section" aria-labelledby="kpi-heading">
+        <h2 id="kpi-heading" class="sr-only">Organization Operational Summary</h2>
+        <div id="overview-kpis" class="mf-grid mf-grid-4">
+            <div class="mf-card"><div class="mf-skeleton" style="width:75%"></div></div>
+            <div class="mf-card"><div class="mf-skeleton" style="width:75%"></div></div>
+            <div class="mf-card"><div class="mf-skeleton" style="width:75%"></div></div>
+            <div class="mf-card"><div class="mf-skeleton" style="width:75%"></div></div>
+        </div>
+    </section>
+
+    <section class="mf-section mf-grid mf-grid-2">
+        <div class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Multi-Currency Receivables &amp; Credits</h2>
+                <span class="text-muted" id="overview-generated-at">UTC</span>
+            </div>
+            <div id="overview-currency-panel"></div>
+        </div>
+
+        <div class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Recent Aggregated Usage Trend</h2>
+                <a th:href="@{/admin/aggregations}" class="mf-btn mf-btn-ghost mf-btn-sm">Inspect</a>
+            </div>
+            <div id="overview-usage-chart"></div>
+        </div>
+    </section>
+
+    <section class="mf-section mf-grid mf-grid-2">
+        <div class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Recent Billing Runs</h2>
+                <a th:href="@{/admin/billing-runs}" class="mf-btn mf-btn-ghost mf-btn-sm">All runs</a>
+            </div>
+            <div id="overview-billing-runs"></div>
+        </div>
+
+        <div class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Recent Payment Failures</h2>
+                <a th:href="@{/admin/payments}" class="mf-btn mf-btn-ghost mf-btn-sm">All payments</a>
+            </div>
+            <div id="overview-payment-failures"></div>
+        </div>
+    </section>
+
+    <section class="mf-card">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Recent Budget Threshold Alerts (50% / 80% / 100%)</h2>
+            <a th:href="@{/admin/webhooks}" class="mf-btn mf-btn-ghost mf-btn-sm">Webhook Logs</a>
+        </div>
+        <div id="overview-threshold-alerts"></div>
+    </section>
+</div>
+
+</body>
+</html>

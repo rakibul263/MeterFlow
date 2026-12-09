@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Real-time estimated billing-period charges and metric breakdown prior to invoice finalization.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/portal-spend.js')}">
+
+<div id="page-actions">
+    <button th:if="${ctx.canBillingManage}" type="button" id="spend-refresh-btn" class="mf-btn mf-btn-primary">Recalculate Live Estimate</button>
+</div>
+
+<div id="page-content">
+    <div id="spend-disclaimer-banner" class="mf-alert mf-alert-info mf-section" role="note">
+        <strong>Estimated Usage Charges Only:</strong> Figures shown on this page are non-final estimates derived from aggregated usage and your active pricing plan version. Late-arriving usage events, applicable taxes, prepaid credits, or mid-cycle prorations may change your final invoice.
+    </div>
+
+    <div id="spend-kpis" class="mf-grid mf-grid-4 mf-section"></div>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Charge Components Summary</h2>
+                <span id="spend-freshness" class="text-muted">UTC</span>
+            </div>
+            <div id="spend-components-dl"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Estimated Spend by Metric</h2></div>
+            <div id="spend-breakdown-chart"></div>
+        </section>
+    </div>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Metric-Level Usage &amp; Charge Breakdown</h2></div>
+        <div id="spend-metrics-table"></div>
+    </section>
+
+    <section class="mf-card">
+        <div class="mf-card-header"><h2 class="mf-card-title">Historical Spend Snapshots</h2></div>
+        <div id="spend-history-table"></div>
+    </section>
+</div>
+
+</body>
+</html>

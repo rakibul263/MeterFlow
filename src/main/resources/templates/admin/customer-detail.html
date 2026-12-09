@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, '360-degree view of subscriptions, invoices, prepaid credit balances, budgets, and standing.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-customer-detail.js')}">
+
+<div id="page-actions">
+    <a th:href="@{/admin/customers}" class="mf-btn mf-btn-secondary">Back to Customers</a>
+    <form th:action="@{/ui/context/organization}" method="post" style="margin:0;">
+        <input type="hidden" name="organizationId" th:value="${ctx.activeOrganizationId}"/>
+        <input type="hidden" name="customerId" th:value="${targetCustomerId}"/>
+        <input type="hidden" name="returnTo" value="/portal"/>
+        <button type="submit" class="mf-btn mf-btn-primary">View in Portal Context</button>
+    </form>
+</div>
+
+<div id="page-content" th:attr="data-customer-id=${targetCustomerId}">
+    <div id="customer-360-header" class="mf-grid mf-grid-3 mf-section"></div>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Current Billing-Period Live Spend Estimate</h2>
+                <span class="mf-badge mf-badge-info">ESTIMATE (NON-FINAL)</span>
+            </div>
+            <div id="c360-live-spend"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Payment Standing &amp; Admin Controls</h2>
+                <span id="c360-standing-badge"></span>
+            </div>
+            <div id="c360-payment-account"></div>
+        </section>
+    </div>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Subscriptions</h2>
+            <a th:href="@{/admin/subscriptions}" class="mf-btn mf-btn-ghost mf-btn-sm">Manage Subscriptions</a>
+        </div>
+        <div id="c360-subscriptions"></div>
+    </section>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Recent Invoices</h2>
+                <a th:href="@{/admin/invoices}" class="mf-btn mf-btn-ghost mf-btn-sm">All Invoices</a>
+            </div>
+            <div id="c360-invoices"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Prepaid Credit Accounts</h2>
+                <a th:href="@{/admin/credits(customerId=${targetCustomerId})}" class="mf-btn mf-btn-ghost mf-btn-sm">Credit Ledger</a>
+            </div>
+            <div id="c360-credits"></div>
+        </section>
+    </div>
+
+    <div class="mf-grid mf-grid-2">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Configured Budgets</h2></div>
+            <div id="c360-budgets"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Recent Aggregated Usage</h2></div>
+            <div id="c360-usage"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

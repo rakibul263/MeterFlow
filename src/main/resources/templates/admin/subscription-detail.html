@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage subscription plan upgrades/downgrades, prorations, pauses, cancellations, and history.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-subscription-detail.js')}">
+
+<div id="page-actions">
+    <a th:href="@{/admin/subscriptions}" class="mf-btn mf-btn-secondary">Back to Subscriptions</a>
+</div>
+
+<div id="page-content" th:attr="data-subscription-id=${targetSubscriptionId}">
+    <div id="sub-detail-summary" class="mf-card mf-section"></div>
+
+    <section th:if="${ctx.canBillingManage}" class="mf-card mf-section">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Lifecycle &amp; Plan Change Controls</h2>
+        </div>
+        <div id="sub-action-error" style="margin-bottom:10px;"></div>
+        <div id="sub-lifecycle-buttons" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
+
+        <form id="sub-change-form" class="mf-form-grid">
+            <div class="mf-field">
+                <label for="chg-ver-id">Target Published Plan Version ID<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="chg-ver-id" type="text" class="mf-input mono" required placeholder="UUID of published plan version"/>
+            </div>
+            <div class="mf-field">
+                <label for="chg-timing">Change Timing<span class="mf-req" aria-hidden="true">*</span></label>
+                <select id="chg-timing" class="mf-select" required>
+                    <option value="IMMEDIATE">IMMEDIATE (Prorated)</option>
+                    <option value="END_OF_PERIOD">END_OF_PERIOD (Scheduled)</option>
+                </select>
+            </div>
+            <div class="mf-field">
+                <label for="chg-seats">Target Seat Count</label>
+                <input id="chg-seats" type="number" min="1" class="mf-input num" placeholder="Optional"/>
+            </div>
+            <div class="mf-field">
+                <label for="chg-reason">Audit Reason</label>
+                <input id="chg-reason" type="text" class="mf-input" placeholder="Plan upgrade / seat change"/>
+            </div>
+            <div style="grid-column:1 / -1;">
+                <button type="submit" class="mf-btn mf-btn-primary">Submit Plan / Seat Change</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Billing Periods</h2></div>
+            <div id="sub-periods-table"></div>
+        </section>
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Scheduled &amp; Past Plan Changes</h2></div>
+            <div id="sub-changes-table"></div>
+        </section>
+    </div>
+
+    <div class="mf-grid mf-grid-2">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Proration Adjustments</h2></div>
+            <div id="sub-prorations-table"></div>
+        </section>
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Lifecycle Audit History</h2></div>
+            <div id="sub-history-table"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

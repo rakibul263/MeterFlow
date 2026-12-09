@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Itemized invoice breakdown, applied prepaid credits, payment history, and printable statement.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/portal-invoice-detail.js')}">
+
+<div id="page-actions">
+    <a th:href="@{/portal/invoices}" class="mf-btn mf-btn-secondary">Back to Invoices</a>
+    <button type="button" id="pi-print-btn" class="mf-btn mf-btn-secondary">Print Invoice</button>
+</div>
+
+<div id="page-content" th:attr="data-invoice-id=${targetInvoiceId}">
+    <div id="pi-banner"></div>
+    <section id="pi-header" class="mf-card mf-section"></section>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Invoice Line Items</h2></div>
+        <div id="pi-lines-table"></div>
+    </section>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Tax &amp; Credits Summary</h2></div>
+            <div id="pi-tax-credits"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Payable Balance (Mock Payment Sandbox)</h2>
+            </div>
+            <div id="pi-payment-summary"></div>
+            <div th:if="${ctx.canBillingManage}" id="pi-pay-box" style="margin-top:12px;" hidden>
+                <div id="pi-pay-err" style="margin-bottom:8px;"></div>
+                <form id="pi-pay-form" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                    <div class="mf-field">
+                        <label for="pi-pay-amt">Amount (blank = full balance)</label>
+                        <input id="pi-pay-amt" type="number" step="0.01" class="mf-input num"/>
+                    </div>
+                    <button type="submit" class="mf-btn mf-btn-primary">Pay Balance</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <section th:if="${ctx.canBillingManage}" id="pi-dispute-card" class="mf-card mf-no-print" hidden>
+        <div class="mf-card-header"><h2 class="mf-card-title">Open Billing Dispute</h2></div>
+        <div id="pi-dispute-err" style="margin-bottom:8px;"></div>
+        <form id="pi-dispute-form" class="mf-form-grid">
+            <div class="mf-field">
+                <label for="pd-cat">Dispute Category<span class="mf-req">*</span></label>
+                <select id="pd-cat" class="mf-select" required>
+                    <option value="INCORRECT_USAGE">INCORRECT_USAGE</option>
+                    <option value="INCORRECT_PRICING">INCORRECT_PRICING</option>
+                    <option value="DUPLICATE_CHARGE">DUPLICATE_CHARGE</option>
+                    <option value="INCORRECT_TAX">INCORRECT_TAX</option>
+                    <option value="SUBSCRIPTION_ERROR">SUBSCRIPTION_ERROR</option>
+                    <option value="OTHER">OTHER</option>
+                </select>
+            </div>
+            <div class="mf-field">
+                <label for="pd-exp">Explanation<span class="mf-req">*</span></label>
+                <input id="pd-exp" type="text" class="mf-input" required placeholder="Describe discrepancy for finance review"/>
+            </div>
+            <div style="grid-column:1 / -1;"><button type="submit" class="mf-btn mf-btn-secondary">Submit Dispute</button></div>
+        </form>
+    </section>
+</div>
+
+</body>
+</html>

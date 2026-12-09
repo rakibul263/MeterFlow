@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Inspect draft and finalized invoices, tax totals, and download/print itemized billing statements.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/portal-invoices.js')}">
+
+<div id="page-content">
+    <section class="mf-card">
+        <form id="pi-filter-form" class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="pi-status">Invoice Status</label>
+                <select id="pi-status" class="mf-select">
+                    <option value="">All</option>
+                    <option value="FINALIZED">FINALIZED</option>
+                    <option value="DRAFT">DRAFT</option>
+                    <option value="VOIDED">VOIDED</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Filter</button>
+            </div>
+        </form>
+        <div id="portal-inv-table"></div>
+        <div id="portal-inv-pag"></div>
+    </section>
+</div>
+
+</body>
+</html>

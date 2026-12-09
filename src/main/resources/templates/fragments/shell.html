@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body th:fragment="layout(pageTitle, pageDesc, workspace, navKey, ctx, actions, content, pageScriptPath)">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div id="mf-backdrop" class="mf-backdrop" aria-hidden="true"></div>
+
+    <div class="mf-layout">
+        <aside id="mf-sidebar" class="mf-sidebar" aria-label="Primary navigation">
+            <div class="mf-brand">
+                <span class="mf-brand-mark">MeterFlow</span>
+                <span class="mf-brand-badge" th:text="${workspace}">ADMIN</span>
+            </div>
+
+            <div class="mf-workspace-pill" th:if="${workspace == 'ADMIN'}">
+                <a th:href="@{/portal}">Switch to Customer Portal</a>
+            </div>
+            <div class="mf-workspace-pill" th:if="${workspace == 'PORTAL' and ctx != null and ctx.canAccessAdmin}">
+                <a th:href="@{/admin}">Switch to Admin Console</a>
+            </div>
+
+            <!-- ADMIN SIDEBAR -->
+            <th:block th:if="${workspace == 'ADMIN'}">
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Operations</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/admin}" th:classappend="${navKey == 'overview'} ? ' is-active' : ''">Overview</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/customers}" th:classappend="${navKey == 'customers'} ? ' is-active' : ''">Customers</a></li>
+                    </ul>
+                </div>
+
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Metering &amp; Catalogue</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/admin/metrics}" th:classappend="${navKey == 'metrics'} ? ' is-active' : ''">Metrics</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/usage-events}" th:classappend="${navKey == 'usage-events'} ? ' is-active' : ''">Usage Events</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/aggregations}" th:classappend="${navKey == 'aggregations'} ? ' is-active' : ''">Aggregations</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/pricing-plans}" th:classappend="${navKey == 'pricing-plans'} ? ' is-active' : ''">Pricing Plans</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/subscriptions}" th:classappend="${navKey == 'subscriptions'} ? ' is-active' : ''">Subscriptions</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/simulator}" th:classappend="${navKey == 'simulator'} ? ' is-active' : ''">Simulator</a></li>
+                    </ul>
+                </div>
+
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Billing &amp; Revenue</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/admin/billing-runs}" th:classappend="${navKey == 'billing-runs'} ? ' is-active' : ''">Billing Runs</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/invoices}" th:classappend="${navKey == 'invoices'} ? ' is-active' : ''">Invoices</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/credits}" th:classappend="${navKey == 'credits'} ? ' is-active' : ''">Credits &amp; Disputes</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/payments}" th:classappend="${navKey == 'payments'} ? ' is-active' : ''">Payments</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/dunning}" th:classappend="${navKey == 'dunning'} ? ' is-active' : ''">Dunning</a></li>
+                    </ul>
+                </div>
+
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Platform</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/admin/webhooks}" th:classappend="${navKey == 'webhooks'} ? ' is-active' : ''">Webhooks</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/reports}" th:classappend="${navKey == 'reports'} ? ' is-active' : ''">Reports</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/admin/settings}" th:classappend="${navKey == 'settings'} ? ' is-active' : ''">Settings</a></li>
+                    </ul>
+                </div>
+            </th:block>
+
+            <!-- CUSTOMER PORTAL SIDEBAR -->
+            <th:block th:if="${workspace == 'PORTAL'}">
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Account</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/portal}" th:classappend="${navKey == 'overview'} ? ' is-active' : ''">Overview</a></li>
+                    </ul>
+                </div>
+
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Usage &amp; Spend</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/portal/usage}" th:classappend="${navKey == 'usage'} ? ' is-active' : ''">Usage</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/spend}" th:classappend="${navKey == 'spend'} ? ' is-active' : ''">Live Spend</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/budgets}" th:classappend="${navKey == 'budgets'} ? ' is-active' : ''">Budgets &amp; Alerts</a></li>
+                    </ul>
+                </div>
+
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Billing &amp; Payments</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/portal/subscriptions}" th:classappend="${navKey == 'subscriptions'} ? ' is-active' : ''">Subscriptions</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/invoices}" th:classappend="${navKey == 'invoices'} ? ' is-active' : ''">Invoices</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/payments}" th:classappend="${navKey == 'payments'} ? ' is-active' : ''">Payments</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/credits}" th:classappend="${navKey == 'credits'} ? ' is-active' : ''">Credits</a></li>
+                    </ul>
+                </div>
+
+                <div class="mf-nav-section">
+                    <div class="mf-nav-label">Developer &amp; Profile</div>
+                    <ul class="mf-nav-list">
+                        <li><a class="mf-nav-link" th:href="@{/portal/webhooks}" th:classappend="${navKey == 'webhooks'} ? ' is-active' : ''">Webhooks</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/notifications}" th:classappend="${navKey == 'notifications'} ? ' is-active' : ''">Notifications</a></li>
+                        <li><a class="mf-nav-link" th:href="@{/portal/settings}" th:classappend="${navKey == 'settings'} ? ' is-active' : ''">Account Settings</a></li>
+                    </ul>
+                </div>
+            </th:block>
+
+            <div class="mf-sidebar-footer">
+                <div>All billing timestamps in UTC</div>
+                <div th:if="${ctx != null and ctx.role != null}" th:text="'Role: ' + ${ctx.role.name()}">Role</div>
+            </div>
+        </aside>
+
+        <div class="mf-main-wrap">
+            <header class="mf-topbar">
+                <div class="mf-topbar-left">
+                    <button id="mf-mobile-menu-btn"
+                            type="button"
+                            class="mf-mobile-menu-btn mf-btn mf-btn-secondary mf-btn-sm"
+                            aria-controls="mf-sidebar"
+                            aria-expanded="false"
+                            aria-label="Toggle navigation menu">
+                        Menu
+                    </button>
+                    <nav class="mf-breadcrumbs" aria-label="Breadcrumb">
+                        <span th:text="${workspace == 'ADMIN' ? 'Admin' : 'Customer Portal'}">Admin</span>
+                        <span aria-hidden="true">/</span>
+                        <strong th:text="${pageTitle}">Overview</strong>
+                    </nav>
+                </div>
+
+                <div class="mf-topbar-right">
+                    <a th:href="@{/portal/notifications}" class="mf-notif-link" aria-label="Notifications">
+                        <span>Alerts</span>
+                        <span class="mf-count-pill"
+                              th:if="${ctx != null and ctx.unreadNotifications > 0}"
+                              th:text="${ctx.unreadNotifications}">0</span>
+                    </a>
+
+                    <form th:if="${ctx != null and !ctx.organizations.isEmpty()}"
+                          th:action="@{/ui/context/organization}"
+                          method="post"
+                          class="mf-org-switch">
+                        <label for="mf-org-switcher" class="sr-only">Active organization</label>
+                        <input type="hidden" name="returnTo" th:value="${workspace == 'ADMIN' ? '/admin' : '/portal'}"/>
+                        <select id="mf-org-switcher" name="organizationId" aria-label="Active organization">
+                            <option th:each="org : ${ctx.organizations}"
+                                    th:value="${org.id}"
+                                    th:text="${org.name}"
+                                    th:selected="${ctx.activeOrganizationId != null and org.id.equals(ctx.activeOrganizationId)}">
+                                Organization
+                            </option>
+                        </select>
+                    </form>
+
+                    <div class="mf-user-chip" th:if="${ctx != null and ctx.actor != null}">
+                        <span th:text="${ctx.actor.email}">user@example.com</span>
+                    </div>
+
+                    <form th:action="@{/logout}" method="post" style="margin:0;">
+                        <button type="submit" class="mf-btn mf-btn-ghost mf-btn-sm">Sign out</button>
+                    </form>
+                </div>
+            </header>
+
+            <main id="main-content" class="mf-main" tabindex="-1">
+                <div class="mf-page-header">
+                    <div>
+                        <h1 class="mf-page-title" th:text="${pageTitle}">Page Title</h1>
+                        <p class="mf-page-desc" th:if="${pageDesc != null and !pageDesc.isBlank()}" th:text="${pageDesc}"></p>
+                    </div>
+                    <div class="mf-page-actions" th:if="${actions != null}">
+                        <div th:replace="${actions}"></div>
+                    </div>
+                </div>
+
+                <div th:replace="${content}"></div>
+            </main>
+        </div>
+    </div>
+
+    <div id="mf-toast-region" class="mf-toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog id="mf-confirm-dialog" class="mf-dialog" aria-labelledby="mf-confirm-title">
+        <div class="mf-dialog-head">
+            <h3 id="mf-confirm-title" data-confirm-title>Confirm Action</h3>
+        </div>
+        <div class="mf-dialog-body">
+            <p data-confirm-body style="margin:0;"></p>
+        </div>
+        <div class="mf-dialog-foot">
+            <button type="button" class="mf-btn mf-btn-secondary" data-confirm-no>Cancel</button>
+            <button type="button" class="mf-btn mf-btn-primary" data-confirm-yes>Confirm</button>
+        </div>
+    </dialog>
+
+    <dialog id="mf-secret-dialog" class="mf-dialog" aria-labelledby="mf-secret-title">
+        <div class="mf-dialog-head">
+            <h3 id="mf-secret-title">Webhook Signing Secret</h3>
+        </div>
+        <div class="mf-dialog-body">
+            <div class="mf-alert mf-alert-warning" data-secret-notice style="margin-bottom:12px;">
+                Copy this signing secret now. It will not be shown again.
+            </div>
+            <pre class="mono" data-secret-value style="padding:12px;background:#0F172A;color:#F8FAFC;border-radius:6px;overflow-x:auto;margin:0;"></pre>
+        </div>
+        <div class="mf-dialog-foot">
+            <button type="button" class="mf-btn mf-btn-secondary" data-secret-copy>Copy secret</button>
+            <button type="button" class="mf-btn mf-btn-primary" data-secret-close>Done</button>
+        </div>
+    </dialog>
+
+    <dialog id="mf-detail-dialog" class="mf-dialog" aria-labelledby="mf-detail-title">
+        <div class="mf-dialog-head">
+            <h3 id="mf-detail-title" data-detail-title>Details</h3>
+        </div>
+        <div class="mf-dialog-body" data-detail-body></div>
+        <div class="mf-dialog-foot">
+            <button type="button" class="mf-btn mf-btn-primary" data-detail-close>Close</button>
+        </div>
+    </dialog>
+
+    <th:block th:replace="~{fragments/head :: scripts}"></th:block>
+    <script th:if="${pageScriptPath != null}" th:src="@{${pageScriptPath}}"></script>
+</body>
+</html>

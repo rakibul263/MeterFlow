@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Monitor invoice payments, attempts, uncertain review resolution, and platform-admin sandbox rules.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-payments.js')}">
+
+<div id="page-content">
+    <div class="mf-alert mf-alert-info mf-section">
+        MeterFlow operates in local <strong>Mock Payment Provider Sandbox Mode</strong>. No external real payment gateway charges occur.
+    </div>
+
+    <section class="mf-card mf-section">
+        <form id="pay-filter-form" class="mf-filter-bar">
+            <div class="mf-field"><label for="pay-cust-filter">Customer UUID</label><input id="pay-cust-filter" class="mf-input mono"/></div>
+            <div class="mf-field"><label for="pay-inv-filter">Invoice UUID</label><input id="pay-inv-filter" class="mf-input mono"/></div>
+            <div class="mf-field">
+                <label for="pay-status-filter">Status</label>
+                <select id="pay-status-filter" class="mf-select">
+                    <option value="">All</option>
+                    <option value="SUCCEEDED">SUCCEEDED</option>
+                    <option value="FAILED">FAILED</option>
+                    <option value="REQUIRES_REVIEW">REQUIRES_REVIEW</option>
+                    <option value="PENDING">PENDING</option>
+                    <option value="PROCESSING">PROCESSING</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;"><button type="submit" class="mf-btn mf-btn-primary">Filter</button></div>
+        </form>
+        <div id="payments-table"></div>
+        <div id="payments-pagination"></div>
+    </section>
+
+    <section th:if="${ctx.isPlatformAdmin}" id="platform-mock-panel" class="mf-card">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Platform Admin: Mock Payment Provider Scenarios</h2>
+            <span class="mf-badge mf-badge-warning">PLATFORM_ADMIN ONLY</span>
+        </div>
+        <div id="mock-scenario-err" style="margin-bottom:10px;"></div>
+        <form id="mock-scenario-form" class="mf-form-grid" style="margin-bottom:14px;">
+            <div class="mf-field"><label for="ms-inv-id">Invoice UUID (optional)</label><input id="ms-inv-id" class="mf-input mono"/></div>
+            <div class="mf-field"><label for="ms-cust-id">Customer UUID (optional)</label><input id="ms-cust-id" class="mf-input mono"/></div>
+            <div class="mf-field">
+                <label for="ms-outcome">Simulated Outcome<span class="mf-req">*</span></label>
+                <select id="ms-outcome" class="mf-select">
+                    <option value="SUCCEEDED">SUCCEEDED</option>
+                    <option value="DECLINED">DECLINED</option>
+                    <option value="INSUFFICIENT_FUNDS">INSUFFICIENT_FUNDS</option>
+                    <option value="TEMPORARY_ERROR">TEMPORARY_ERROR</option>
+                    <option value="TIMEOUT">TIMEOUT</option>
+                </select>
+            </div>
+            <div class="mf-field"><label for="ms-reason">Failure / Test Reason</label><input id="ms-reason" class="mf-input" placeholder="Test rule"/></div>
+            <div style="grid-column:1 / -1;display:flex;gap:8px;">
+                <button type="submit" class="mf-btn mf-btn-primary">Register Scenario</button>
+                <button type="button" id="ms-clear-btn" class="mf-btn mf-btn-danger">Clear Scenarios</button>
+            </div>
+        </form>
+        <div id="mock-scenarios-list"></div>
+    </section>
+</div>
+
+</body>
+</html>

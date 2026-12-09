@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Sign in', null, null)}"></head>
+<body>
+<a class="skip-link" href="#login-card">Skip to sign in form</a>
+<main class="mf-auth-wrap">
+    <section id="login-card" class="mf-auth-card" aria-labelledby="login-heading">
+        <div class="mf-brand" style="color:var(--text-primary);margin-bottom:8px;">
+            <span class="mf-brand-mark" style="font-size:20px;">MeterFlow</span>
+            <span class="mf-brand-badge">BILLING</span>
+        </div>
+        <h1 id="login-heading" class="mf-page-title" style="margin-bottom:4px;">Sign in to your account</h1>
+        <p class="text-secondary" style="margin:0 0 18px;">Enter your workspace credentials to access Admin Console or Customer Portal.</p>
+
+        <div th:if="${expired}" class="mf-alert mf-alert-warning" role="alert" style="margin-bottom:14px;">
+            Your session expired. Sign in again to continue.
+        </div>
+        <div th:if="${loggedOut}" class="mf-alert mf-alert-success" role="status" style="margin-bottom:14px;">
+            You have signed out cleanly.
+        </div>
+        <div th:if="${errorMessage}" class="mf-alert mf-alert-danger" role="alert" style="margin-bottom:14px;" th:text="${errorMessage}">
+            Invalid credentials.
+        </div>
+
+        <form th:action="@{/login}" method="post" novalidate>
+            <div class="mf-field" style="margin-bottom:14px;">
+                <label for="email">Work email<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" class="mf-input" autocomplete="email" required
+                       th:value="${email}"/>
+            </div>
+
+            <div class="mf-field" style="margin-bottom:18px;">
+                <label for="password">Password<span class="mf-req" aria-hidden="true">*</span></label>
+                <input id="password" name="password" type="password" class="mf-input" autocomplete="current-password" required/>
+            </div>
+
+            <button type="submit" class="mf-btn mf-btn-primary" style="width:100%;">Sign in</button>
+        </form>
+
+        <p class="text-secondary" style="margin:18px 0 0;font-size:13px;">
+            New organization? <a th:href="@{/register}">Create an organization account</a>
+        </p>
+    </section>
+</main>
+</body>
+</html>

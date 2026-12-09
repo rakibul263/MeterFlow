@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Account billing overview, current live spend estimate, subscriptions, budgets, and recent invoices.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/portal-overview.js')}">
+
+<div id="page-actions">
+    <a th:href="@{/portal/spend}" class="mf-btn mf-btn-secondary">Live Spend Breakdown</a>
+    <a th:href="@{/portal/invoices}" class="mf-btn mf-btn-primary">View Invoices</a>
+</div>
+
+<div id="page-content">
+    <div id="portal-standing-banner"></div>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Current Period Live Spend</h2>
+            <span class="mf-badge mf-badge-info">NON-FINAL ESTIMATE</span>
+        </div>
+        <div id="portal-spend-summary"></div>
+    </section>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Active Subscriptions</h2>
+                <a th:href="@{/portal/subscriptions}" class="mf-btn mf-btn-ghost mf-btn-sm">Manage</a>
+            </div>
+            <div id="portal-subs-table"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Configured Budgets &amp; Alerts</h2>
+                <a th:href="@{/portal/budgets}" class="mf-btn mf-btn-ghost mf-btn-sm">Budgets</a>
+            </div>
+            <div id="portal-budgets-summary"></div>
+        </section>
+    </div>
+
+    <div class="mf-grid mf-grid-2">
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Recent Invoices</h2>
+                <a th:href="@{/portal/invoices}" class="mf-btn mf-btn-ghost mf-btn-sm">All Invoices</a>
+            </div>
+            <div id="portal-invoices-table"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Recent Aggregated Usage</h2>
+                <a th:href="@{/portal/usage}" class="mf-btn mf-btn-ghost mf-btn-sm">Usage Trends</a>
+            </div>
+            <div id="portal-usage-chart"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

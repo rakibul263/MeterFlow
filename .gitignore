@@ -1,0 +1,30 @@
+# Compiled artifacts & build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# IDE & OS files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
+
+# Logs & temporary files
+logs/
+*.log
+*.tmp
+tmp/

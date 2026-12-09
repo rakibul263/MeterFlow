@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Run dry-run what-if pricing plan comparisons against historical usage or finalized invoices.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-simulator.js')}">
+
+<div id="page-content">
+    <div class="mf-alert mf-alert-warning mf-section" role="note">
+        <strong>Read-Only Simulation Warning:</strong> Pricing simulations are isolated dry-runs computed via the immutable Pricing Engine. Simulations never alter finalized invoices or live customer subscriptions.
+    </div>
+
+    <section th:if="${ctx.canBillingManage}" class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Run What-If Pricing Simulation</h2></div>
+        <div id="sim-form-err" style="margin-bottom:10px;"></div>
+        <form id="sim-form" class="mf-form-grid">
+            <div class="mf-field"><label for="sim-inv-id">Original Finalized Invoice UUID</label><input id="sim-inv-id" class="mf-input mono" placeholder="Invoice ID (or specify customer + window below)"/></div>
+            <div class="mf-field"><label for="sim-alt-ver">Alternative Published Plan Version<span class="mf-req">*</span></label><select id="sim-alt-ver" class="mf-select" required></select></div>
+            <div class="mf-field"><label for="sim-cust-id">Customer UUID (if no Invoice ID)</label><input id="sim-cust-id" class="mf-input mono"/></div>
+            <div class="mf-field"><label for="sim-notes">Simulation Notes</label><input id="sim-notes" class="mf-input" placeholder="Enterprise tier migration check"/></div>
+            <div style="grid-column:1 / -1;"><button type="submit" class="mf-btn mf-btn-primary">Execute Simulation</button></div>
+        </form>
+    </section>
+
+    <div class="mf-grid mf-grid-2">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Historical Simulations</h2></div>
+            <div id="sim-list-table"></div>
+            <div id="sim-list-pagination"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Comparison &amp; Rule Explainability</h2></div>
+            <div id="sim-detail-box"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

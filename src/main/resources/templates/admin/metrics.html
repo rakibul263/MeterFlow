@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Configure billable metrics, aggregation strategies, tracked properties, and event filters.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-metrics.js')}">
+
+<div id="page-actions">
+    <button th:if="${ctx.canBillingManage}" type="button" id="toggle-metric-form-btn" class="mf-btn mf-btn-primary">Create Metric</button>
+</div>
+
+<div id="page-content">
+    <section th:if="${ctx.canBillingManage}" id="metric-form-card" class="mf-card mf-section" hidden>
+        <div class="mf-card-header">
+            <h2 id="metric-form-title" class="mf-card-title">New Billable Metric</h2>
+            <button type="button" id="cancel-metric-form-btn" class="mf-btn mf-btn-ghost mf-btn-sm">Cancel</button>
+        </div>
+        <div id="metric-form-error" style="margin-bottom:12px;"></div>
+        <form id="metric-form">
+            <input type="hidden" id="metric-edit-id" value=""/>
+            <div class="mf-form-grid">
+                <div class="mf-field">
+                    <label for="m-code">Code<span class="mf-req" aria-hidden="true">*</span></label>
+                    <input id="m-code" class="mf-input mono" type="text" required placeholder="AI_TOKENS"/>
+                    <span class="mf-field-hint">Immutable after creation. Letters, digits, _, ., or -.</span>
+                </div>
+                <div class="mf-field">
+                    <label for="m-name">Display Name<span class="mf-req" aria-hidden="true">*</span></label>
+                    <input id="m-name" class="mf-input" type="text" required placeholder="AI Tokens"/>
+                </div>
+                <div class="mf-field">
+                    <label for="m-unit">Unit<span class="mf-req" aria-hidden="true">*</span></label>
+                    <input id="m-unit" class="mf-input" type="text" required placeholder="tokens"/>
+                </div>
+                <div class="mf-field">
+                    <label for="m-agg-type">Aggregation Type<span class="mf-req" aria-hidden="true">*</span></label>
+                    <select id="m-agg-type" class="mf-select" required>
+                        <option value="SUM">SUM</option>
+                        <option value="COUNT">COUNT</option>
+                        <option value="MAXIMUM">MAXIMUM</option>
+                        <option value="UNIQUE_COUNT">UNIQUE_COUNT</option>
+                        <option value="LATEST_VALUE">LATEST_VALUE</option>
+                    </select>
+                </div>
+                <div class="mf-field">
+                    <label for="m-event-prop">Event Property</label>
+                    <input id="m-event-prop" class="mf-input mono" type="text" placeholder="Required for UNIQUE_COUNT or LATEST_VALUE"/>
+                </div>
+                <div class="mf-field">
+                    <label for="m-prop-type">Property Data Type</label>
+                    <select id="m-prop-type" class="mf-select">
+                        <option value="">None / Default</option>
+                        <option value="STRING">STRING</option>
+                        <option value="NUMBER">NUMBER</option>
+                        <option value="BOOLEAN">BOOLEAN</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mf-field" style="margin-top:12px;">
+                <label for="m-desc">Description</label>
+                <input id="m-desc" class="mf-input" type="text" placeholder="Tracks consumed tokens per API call"/>
+            </div>
+
+            <div style="margin-top:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong style="font-size:13px;">Event Filters (optional JSON predicates)</strong>
+                    <button type="button" id="add-metric-filter-btn" class="mf-btn mf-btn-secondary mf-btn-sm">Add Filter Row</button>
+                </div>
+                <div id="metric-filters-rows"></div>
+            </div>
+
+            <div style="margin-top:16px;display:flex;gap:8px;">
+                <button type="submit" class="mf-btn mf-btn-primary">Save Metric</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="mf-card">
+        <div class="mf-filter-bar">
+            <div class="mf-field">
+                <label for="metric-status-filter">Metric Status</label>
+                <select id="metric-status-filter" class="mf-select">
+                    <option value="">All statuses</option>
+                    <option value="ACTIVE">ACTIVE</option>
+                    <option value="ARCHIVED">ARCHIVED</option>
+                </select>
+            </div>
+        </div>
+        <div id="metrics-table"></div>
+        <div id="metrics-pagination"></div>
+    </div>
+</div>
+
+</body>
+</html>

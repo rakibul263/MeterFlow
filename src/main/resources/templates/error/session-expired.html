@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Session Expired', null, null)}"></head>
+<body>
+<main class="mf-auth-wrap">
+    <section class="mf-auth-card" aria-labelledby="expired-heading">
+        <span class="mf-badge mf-badge-warning" style="margin-bottom:12px;">SESSION EXPIRED</span>
+        <h1 id="expired-heading" class="mf-page-title" style="margin-bottom:8px;">Your session has expired</h1>
+        <p class="text-secondary" style="margin:0 0 18px;">
+            For security, browser sessions expire after inactivity or invalidation. Please sign in again to continue.
+        </p>
+        <a th:href="@{/login}" class="mf-btn mf-btn-primary">Sign in again</a>
+    </section>
+</main>
+</body>
+</html>

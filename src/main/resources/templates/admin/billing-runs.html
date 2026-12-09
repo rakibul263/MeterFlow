@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Execute Spring Batch billing runs, inspect partitioned items, and safely retry failed runs without duplicates.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-billing-runs.js')}">
+
+<div id="page-content">
+    <section th:if="${ctx.canBillingManage}" class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Trigger Billing Run</h2></div>
+        <div id="billing-run-error" style="margin-bottom:10px;"></div>
+        <form id="billing-run-form" class="mf-form-grid">
+            <div class="mf-field">
+                <label for="br-cust-id">Customer UUID (optional)</label>
+                <input id="br-cust-id" type="text" class="mf-input mono" placeholder="Blank = all eligible organization customers"/>
+            </div>
+            <div class="mf-field">
+                <label for="br-cutoff">Cutoff Timestamp (UTC ISO-8601, optional)</label>
+                <input id="br-cutoff" type="text" class="mf-input mono" placeholder="Defaults to now UTC"/>
+            </div>
+            <div class="mf-field">
+                <label style="display:flex;gap:8px;align-items:center;margin-top:20px;">
+                    <input id="br-auto-fin" type="checkbox"/> Auto-finalize generated invoices
+                </label>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="mf-btn mf-btn-primary">Execute Billing Run</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="mf-grid mf-grid-2">
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Billing Runs</h2>
+                <select id="br-status-filter" class="mf-select" style="width:auto;" aria-label="Filter billing runs by status">
+                    <option value="">All</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                    <option value="FAILED">FAILED</option>
+                    <option value="STARTED">STARTED</option>
+                </select>
+            </div>
+            <div id="billing-runs-table"></div>
+            <div id="billing-runs-pagination"></div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Selected Run Items</h2></div>
+            <div id="billing-run-items-table"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

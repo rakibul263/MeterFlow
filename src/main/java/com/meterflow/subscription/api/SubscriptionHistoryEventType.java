@@ -1,0 +1,29 @@
+package com.meterflow.subscription.api;
+
+/**
+ * Immutable event types recorded in {@code subscription_history}.
+ */
+public enum SubscriptionHistoryEventType {
+    CREATED,
+    ACTIVATED,
+    TRIAL_STARTED,
+    TRIAL_CONVERTED,
+    TRIAL_EXPIRED,
+    PLAN_UPGRADED,
+    PLAN_DOWNGRADED,
+    SEATS_CHANGED,
+    SCHEDULED_CHANGE_CREATED,
+    SCHEDULED_CHANGE_APPLIED,
+    SCHEDULED_CHANGE_CANCELLED,
+    SCHEDULED_CHANGE_SUPERSEDED,
+    PRORATION_CALCULATED,
+    PAUSED,
+    RESUMED,
+    CANCELLATION_REQUESTED,
+    CANCELLED,
+    PERIOD_RENEWED,
+    MARKED_PAST_DUE,
+    SUSPENDED_FOR_NON_PAYMENT,
+    REACTIVATED_FROM_DUNNING,
+    OPERATION_FAILED
+}

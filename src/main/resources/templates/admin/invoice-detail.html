@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Immutable invoice summary, calculation traces, applied credits, payments, disputes, and print view.', ${workspace}, ${navKey}, ${ctx}, ~{:: #page-actions}, ~{:: #page-content}, '/js/pages/admin-invoice-detail.js')}">
+
+<div id="page-actions">
+    <a th:href="@{/admin/invoices}" class="mf-btn mf-btn-secondary">Back to Invoices</a>
+    <button type="button" id="print-invoice-btn" class="mf-btn mf-btn-secondary">Print Invoice</button>
+    <button th:if="${ctx.canBillingManage}" type="button" id="finalize-invoice-btn" class="mf-btn mf-btn-primary" hidden>Finalize Invoice</button>
+</div>
+
+<div id="page-content" th:attr="data-invoice-id=${targetInvoiceId}">
+    <div id="inv-detail-banner"></div>
+    <div id="inv-detail-header" class="mf-card mf-section"></div>
+
+    <section class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Line Items &amp; Calculation Trace</h2></div>
+        <div id="inv-lines-table"></div>
+    </section>
+
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Tax Breakdown &amp; Credits</h2></div>
+            <div id="inv-tax-credits-box"></div>
+            <div th:if="${ctx.canBillingManage}" id="apply-credit-box" style="margin-top:12px;" hidden>
+                <form id="apply-credit-form" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                    <div class="mf-field"><label for="apply-credit-amt">Apply Credit Amount (blank = max eligible)</label><input id="apply-credit-amt" type="number" step="0.01" class="mf-input num"/></div>
+                    <button type="submit" class="mf-btn mf-btn-secondary mf-btn-sm">Apply Prepaid Credits</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header">
+                <h2 class="mf-card-title">Payable Balance &amp; Payment (Mock PSP Sandbox)</h2>
+            </div>
+            <div id="inv-payment-box"></div>
+            <div th:if="${ctx.canBillingManage}" id="admin-pay-box" style="margin-top:12px;" hidden>
+                <form id="admin-pay-form" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+                    <div class="mf-field"><label for="admin-pay-amt">Amount (blank = full payable)</label><input id="admin-pay-amt" type="number" step="0.01" class="mf-input num"/></div>
+                    <button type="submit" class="mf-btn mf-btn-primary mf-btn-sm">Initiate Payment</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <div class="mf-grid mf-grid-2 mf-no-print">
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Credit Notes &amp; Disputes</h2></div>
+            <div id="inv-cn-disputes"></div>
+        </section>
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Invoice Audit History</h2></div>
+            <div id="inv-history-table"></div>
+        </section>
+    </div>
+</div>
+
+</body>
+</html>

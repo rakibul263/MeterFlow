@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Access Forbidden', null, null)}"></head>
+<body>
+<main class="mf-auth-wrap">
+    <section class="mf-auth-card" aria-labelledby="forbidden-heading">
+        <span class="mf-badge mf-badge-danger" style="margin-bottom:12px;">403 FORBIDDEN</span>
+        <h1 id="forbidden-heading" class="mf-page-title" style="margin-bottom:8px;">Access denied</h1>
+        <p class="text-secondary" style="margin:0 0 18px;">
+            Your current role or organization membership does not permit access to the requested resource.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a th:if="${authenticated}" th:href="@{/portal}" class="mf-btn mf-btn-primary">Go to Customer Portal</a>
+            <a th:if="${authenticated}" th:href="@{/admin}" class="mf-btn mf-btn-secondary">Try Admin Console</a>
+            <a th:unless="${authenticated}" th:href="@{/login}" class="mf-btn mf-btn-primary">Sign in</a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

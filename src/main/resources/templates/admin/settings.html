@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${pageTitle}, ${ctx}, ${workspace})}"></head>
+<body th:replace="~{fragments/shell :: layout(${pageTitle}, 'Manage active organization details, team role memberships, personal profile, and password security.', ${workspace}, ${navKey}, ${ctx}, null, ~{:: #page-content}, '/js/pages/admin-settings.js')}">
+
+<div id="page-content">
+    <div class="mf-grid mf-grid-2 mf-section">
+        <section th:if="${ctx.activeOrganization != null}" class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">Organization Profile</h2></div>
+            <div id="org-profile-err" style="margin-bottom:10px;"></div>
+            <form id="org-profile-form">
+                <div class="mf-form-grid">
+                    <div class="mf-field"><label for="org-name">Name</label><input id="org-name" class="mf-input" th:value="${ctx.activeOrganization.name}" th:readonly="${!ctx.canOrgUpdate}"/></div>
+                    <div class="mf-field"><label for="org-legal">Legal Name</label><input id="org-legal" class="mf-input" th:value="${ctx.activeOrganization.legalName}" th:readonly="${!ctx.canOrgUpdate}"/></div>
+                    <div class="mf-field"><label for="org-email">Contact Email</label><input id="org-email" type="email" class="mf-input" th:value="${ctx.activeOrganization.contactEmail}" th:readonly="${!ctx.canOrgUpdate}"/></div>
+                    <div class="mf-field"><label for="org-tz">Timezone</label><input id="org-tz" class="mf-input" th:value="${ctx.activeOrganization.timezone}" th:readonly="${!ctx.canOrgUpdate}"/></div>
+                </div>
+                <div th:if="${ctx.canOrgUpdate}" style="margin-top:12px;">
+                    <button type="submit" class="mf-btn mf-btn-primary">Update Organization</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="mf-card">
+            <div class="mf-card-header"><h2 class="mf-card-title">My Profile &amp; Password</h2></div>
+            <div id="my-profile-err" style="margin-bottom:10px;"></div>
+            <form id="my-profile-form" class="mf-form-grid" style="margin-bottom:14px;">
+                <div class="mf-field"><label for="me-first">First Name</label><input id="me-first" class="mf-input"/></div>
+                <div class="mf-field"><label for="me-last">Last Name</label><input id="me-last" class="mf-input"/></div>
+                <div class="mf-field" style="grid-column:1 / -1;"><label for="me-disp">Display Name</label><input id="me-disp" class="mf-input"/></div>
+                <div><button type="submit" class="mf-btn mf-btn-secondary">Update Profile</button></div>
+            </form>
+            <form id="my-pw-form" class="mf-form-grid">
+                <div class="mf-field"><label for="pw-cur">Current Password</label><input id="pw-cur" type="password" class="mf-input" required/></div>
+                <div class="mf-field"><label for="pw-new">New Password (min 12 chars)</label><input id="pw-new" type="password" minlength="12" class="mf-input" required/></div>
+                <div><button type="submit" class="mf-btn mf-btn-danger">Change Password</button></div>
+            </form>
+        </section>
+    </div>
+
+    <section th:if="${ctx.canMemberManage}" class="mf-card mf-section">
+        <div class="mf-card-header"><h2 class="mf-card-title">Organization Members &amp; Roles</h2></div>
+        <div th:if="${ctx.canOrgUpdate}" style="margin-bottom:14px;">
+            <div id="member-add-err" style="margin-bottom:8px;"></div>
+            <form id="member-add-form" class="mf-filter-bar">
+                <div class="mf-field"><label for="mem-email">Existing User Email</label><input id="mem-email" type="email" class="mf-input" required/></div>
+                <div class="mf-field">
+                    <label for="mem-role">Role</label>
+                    <select id="mem-role" class="mf-select">
+                        <option value="ADMIN">ADMIN</option>
+                        <option value="BILLING_ADMIN">BILLING_ADMIN</option>
+                        <option value="FINANCE">FINANCE</option>
+                        <option value="DEVELOPER">DEVELOPER</option>
+                        <option value="VIEWER">VIEWER</option>
+                    </select>
+                </div>
+                <div style="display:flex;align-items:flex-end;"><button type="submit" class="mf-btn mf-btn-primary">Add Member</button></div>
+            </form>
+        </div>
+        <div id="org-members-table"></div>
+    </section>
+
+    <section th:if="${ctx.isPlatformAdmin}" class="mf-card">
+        <div class="mf-card-header">
+            <h2 class="mf-card-title">Platform Governance: All Organizations</h2>
+            <span class="mf-badge mf-badge-warning">PLATFORM_ADMIN ONLY</span>
+        </div>
+        <div id="platform-orgs-table"></div>
+    </section>
+</div>
+
+</body>
+</html>

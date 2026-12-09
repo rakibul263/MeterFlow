@@ -1,0 +1,55 @@
+spring:
+  thymeleaf:
+    cache: false
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:meterflow}
+    username: ${DB_USERNAME:meterflow}
+    password: ${DB_PASSWORD:meterflow}
+  jpa:
+    show-sql: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,modulith
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+meterflow:
+  observability:
+    include-error-details: true
+  security:
+    api-realm: MeterFlow-Local
+    swagger-enabled: true
+    allowed-cors-origins:
+      - http://localhost:8080
+      - http://localhost:3000
+    jwt:
+      secret: ${METERFLOW_JWT_SECRET:meterflow-local-dev-only-jwt-signing-key-minimum-32-chars}
+      issuer: https://meterflow.dev
+      audience: meterflow-api
+      access-token-ttl: PT15M
+      refresh-token-ttl: P7D
+    auth:
+      bcrypt-strength: 12
+      rate-limit-enabled: true
+      rate-limit-max-attempts: 30
+      rate-limit-window: PT1M
+  webhook:
+    secret-encryption-key: ${METERFLOW_WEBHOOK_ENCRYPTION_KEY:meterflow-local-dev-only-webhook-aes-key-min-32-chars}
+    security:
+      require-https: false
+      allow-private-targets: true
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} [corr=%X{correlationId:-none} trace=%X{traceId:-none}] - %msg%n"

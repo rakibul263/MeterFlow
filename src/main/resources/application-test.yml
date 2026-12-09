@@ -1,0 +1,111 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
+meterflow:
+  observability:
+    include-error-details: true
+  security:
+    api-realm: MeterFlow-Test
+    swagger-enabled: true
+    allowed-cors-origins:
+      - http://localhost:8080
+    jwt:
+      secret: test-only-meterflow-jwt-signing-secret-key-at-least-32-chars
+      issuer: https://meterflow.dev
+      audience: meterflow-api
+      access-token-ttl: PT15M
+      refresh-token-ttl: P7D
+    auth:
+      bcrypt-strength: 10
+      rate-limit-enabled: false
+      rate-limit-max-attempts: 5
+      rate-limit-window: PT1M
+  ingestion:
+    outbox-relay-enabled: false
+  aggregation:
+    catchup-scheduler-enabled: false
+    cache-enabled: false
+  pricing:
+    cache-enabled: false
+    cache-ttl: PT60S
+    allow-draft-preview-calculation: false
+  subscription:
+    scheduler-enabled: false
+    scheduler-fixed-delay-ms: 5000
+    scheduler-batch-size: 50
+    allow-immediate-downgrades: true
+    idempotency-ttl: P30D
+  billing:
+    batch:
+      chunk-size: 25
+      partitions: 4
+      worker-threads: 4
+      skip-limit: 500
+    default-due-days: 14
+    invoice-number-prefix: INV
+    idempotency-ttl: P30D
+  credits:
+    expiration-scheduler-enabled: false
+    expiration-fixed-delay-ms: 5000
+    expiration-batch-size: 50
+    late-adjustment-auto-detect-enabled: false
+    credit-note-number-prefix: CN
+    idempotency-ttl: P30D
+  livespend:
+    cache-enabled: true
+    cache-ttl: PT60S
+    max-stale-age: PT60S
+    refresh-scheduler-enabled: false
+    refresh-fixed-delay-ms: 5000
+    refresh-batch-size: 50
+    inline-event-refresh-enabled: false
+    manual-refresh-rate-limit-enabled: true
+    manual-refresh-max-requests: 12
+    manual-refresh-window: PT1M
+    idempotency-ttl: P30D
+  payments:
+    auto-collect-on-finalization: true
+    allow-partial-payments: true
+    default-provider: MOCK_PROVIDER
+    idempotency-ttl: P30D
+    dunning:
+      retry-offset-days:
+        - 1
+        - 3
+        - 7
+      scheduler-enabled: false
+      scheduler-fixed-delay-ms: 5000
+      scheduler-batch-size: 50
+    mock:
+      default-outcome: SUCCEEDED
+      simulation-endpoint-enabled: true
+  webhook:
+    secret-encryption-key: test-only-meterflow-webhook-aes-encryption-key-32-chars
+    security:
+      require-https: true
+      allow-private-targets: false
+      allow-redirects: false
+    delivery:
+      scheduler-enabled: false
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%thread] %logger{36} [corr=%X{correlationId:-none} trace=%X{traceId:-none}] - %msg%n"
