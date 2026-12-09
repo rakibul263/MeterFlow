@@ -156,12 +156,12 @@ class Phase12UiSecurityAndControllerTest {
         when(reportingJdbcRepository.findCustomerIdsPage(orgId, null, null, 0, 1)).thenReturn(List.of(customerId));
         when(notificationQueryApi.countUnreadNotifications(orgId, customerId)).thenReturn(3L);
 
-        // Login without CSRF fails
+        // Login with no CSRF token at all is rejected (session treated as expired)
         mockMvc.perform(post("/login")
                         .param("email", "viewer@acme.io")
                         .param("password", "ValidPassword123!"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/forbidden"));
+                .andExpect(redirectedUrl("/session-expired"));
 
         MvcResult loginResult = mockMvc.perform(post("/login")
                         .with(csrf())
@@ -282,15 +282,15 @@ class Phase12UiSecurityAndControllerTest {
 
         when(tokenAuthenticator.authenticateBearerToken("admin-jwt"))
                 .thenReturn(Optional.of(new AuthenticatedActor(userId, "a@acme.io", PlatformRole.USER)));
-        when(reportingQueryService.getAdminOverview(orgId.toString()))
-                .thenReturn(new AdminOverviewResponse(
+        org.mockito.Mockito.doReturn(new AdminOverviewResponse(
                         orgId, 4, 3, 1, 0, 0, 0, 1, 5,
                         Map.of(CurrencyCode.BDT, new BigDecimal("2500.00")),
                         Map.of(CurrencyCode.USD, new BigDecimal("100.00")),
                         Map.of(CurrencyCode.USD, new BigDecimal("25.00")),
                         5, 1, 0, 1, 0, 2, 0, 0,
                         List.of(), List.of(), List.of(), Instant.now()
-                ));
+                ))
+                .when(reportingQueryService).getAdminOverview(orgId.toString());
 
         mockMvc.perform(get("/api/v1/reporting/admin-overview")
                         .header("Authorization", "Bearer admin-jwt")

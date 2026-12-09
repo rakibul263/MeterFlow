@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -66,7 +67,7 @@ class GlobalExceptionHandlerTest {
 
     @Test
     void unauthenticatedRequestReturnsRfc9457UnauthorizedWithCorrelationId() throws Exception {
-        mockMvc.perform(get("/test-probes/domain-error")
+        mockMvc.perform(get("/api/v1/test-probes/domain-error")
                         .header("X-Correlation-Id", "corr-sec-401"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("X-Correlation-Id", "corr-sec-401"))
@@ -79,7 +80,8 @@ class GlobalExceptionHandlerTest {
     @Test
     @WithMockUser
     void validationFailuresReturnFieldErrorsInProblemDetail() throws Exception {
-        mockMvc.perform(post("/test-probes/validate")
+        mockMvc.perform(post("/api/v1/test-probes/validate")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\",\"count\":0}"))
                 .andExpect(status().isBadRequest())
@@ -91,7 +93,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @WithMockUser
     void domainExceptionsPreserveConfiguredStatusAndErrorCode() throws Exception {
-        mockMvc.perform(get("/test-probes/domain-error"))
+        mockMvc.perform(get("/api/v1/test-probes/domain-error"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.errorCode").value("RESOURCE_NOT_FOUND"))
@@ -101,7 +103,7 @@ class GlobalExceptionHandlerTest {
     @Test
     @WithMockUser
     void unexpectedExceptionsDoNotLeakInternalDetailsOrStackTraces() throws Exception {
-        mockMvc.perform(get("/test-probes/unexpected-error"))
+        mockMvc.perform(get("/api/v1/test-probes/unexpected-error"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.errorCode").value("INTERNAL_SERVER_ERROR"))
@@ -110,7 +112,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @RestController
-    @RequestMapping("/test-probes")
+    @RequestMapping("/api/v1/test-probes")
     static class TestProbeController {
 
         @PostMapping("/validate")
