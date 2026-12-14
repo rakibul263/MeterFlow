@@ -60,7 +60,11 @@ public interface SubscriptionPeriodJpaRepository extends JpaRepository<Subscript
     );
 
     @Query("""
-            select p.periodEnd from SubscriptionPeriodEntity p
+            select case
+                     when p.closedAt is not null and p.closedAt < p.periodEnd then p.closedAt
+                     else p.periodEnd
+                   end
+            from SubscriptionPeriodEntity p
             join SubscriptionEntity s on s.id = p.subscriptionId
             where s.organizationId = :orgId
               and s.customerId = :customerId

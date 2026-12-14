@@ -176,7 +176,8 @@ class IncrementalAndReconciliationServiceTest {
                 ));
 
         var executor = new AggregationTransactionalExecutor(
-                props, filterRepo, aggRepo, store, cache, aggMetrics, () -> end, mock(ApplicationEventPublisher.class));
+                props, filterRepo, aggRepo, store, cache, aggMetrics, () -> end,
+                mock(ApplicationEventPublisher.class), mock(jakarta.persistence.EntityManager.class));
 
         var outcome = executor.execute(
                 UUID.randomUUID(), orgId, custId, metric,

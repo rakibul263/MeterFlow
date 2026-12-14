@@ -99,8 +99,13 @@ public class IncrementalAggregationService {
 
     @Transactional
     public boolean processRecord(AggregatableUsageRecord event) {
-        if (event.processingStatus() == ProcessingStatus.EXPIRED_BEYOND_GRACE
-                || event.lateArrivalStatus() == LateArrivalStatus.BEYOND_GRACE_WINDOW) {
+        // The outbox and catch-up scheduler are both allowed to deliver the same event. Only the
+        // first delivery should aggregate it; once a worker has committed a terminal status, later
+        // deliveries are cheap no-ops instead of opening another aggregation transaction.
+        if (event.processingStatus() != ProcessingStatus.PENDING) {
+            return false;
+        }
+        if (event.lateArrivalStatus() == LateArrivalStatus.BEYOND_GRACE_WINDOW) {
             return false;
         }
 

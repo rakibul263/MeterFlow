@@ -19,6 +19,7 @@ import com.meterflow.metering.infrastructure.JdbcAggregationStore;
 import com.meterflow.metering.infrastructure.MetricFilterJpaRepository;
 import com.meterflow.metering.infrastructure.UsageAggregationJpaRepository;
 import com.meterflow.shared.api.ClockProvider;
+import jakarta.persistence.EntityManager;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +47,7 @@ public class AggregationTransactionalExecutor {
     private final AggregationMetrics metrics;
     private final ClockProvider clockProvider;
     private final ApplicationEventPublisher eventPublisher;
+    private final EntityManager entityManager;
 
     public AggregationTransactionalExecutor(
             MeterFlowAggregationProperties properties,
@@ -55,7 +57,8 @@ public class AggregationTransactionalExecutor {
             AggregationCacheService cacheService,
             AggregationMetrics metrics,
             ClockProvider clockProvider,
-            ApplicationEventPublisher eventPublisher
+            ApplicationEventPublisher eventPublisher,
+            EntityManager entityManager
     ) {
         this.properties = properties;
         this.filterRepository = filterRepository;
@@ -65,6 +68,7 @@ public class AggregationTransactionalExecutor {
         this.metrics = metrics;
         this.clockProvider = clockProvider;
         this.eventPublisher = eventPublisher;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -230,6 +234,23 @@ public class AggregationTransactionalExecutor {
                 now
         );
         var locked = lockResult.row();
+
+        // A recomputation is often invoked as a consistency check (late-event detection, live-spend
+        // fallback) even when no new usage has arrived. Publishing a new revision and
+        // UsageAggregatedEvent in that case creates an endless event -> recompute -> event loop.
+        // Preview the rebuild first and return the existing revision when the derived state is
+        // identical. Internal processing/distinct rows are already consistent in that case.
+        if (!lockResult.newlyCreated()) {
+            AggregationAccumulator preview = accumulateWindow(
+                    organizationId, customerId, metric, filters, window);
+            if (rebuildIsNoOp(locked, preview, metric)) {
+                UsageAggregation unchanged = entityManager.find(UsageAggregation.class, locked.id());
+                if (unchanged != null) {
+                    return toResponse(unchanged, metric.getCode());
+                }
+            }
+        }
+
         long nextRevision = (lockResult.newlyCreated() && locked.eventCount() == 0 && locked.resultRevision() == 1)
                 ? 1L
                 : locked.resultRevision() + 1L;
@@ -314,6 +335,14 @@ public class AggregationTransactionalExecutor {
         metrics.recordResultRecomputed();
         cacheService.evictAfterCommit(organizationId, locked.id());
 
+        // The rebuild updates the aggregation through JDBC, bypassing the JPA persistence context.
+        // Refresh any already-managed snapshot so callers reading the aggregation later in the
+        // same transaction observe the recomputed value instead of the stale pre-rebuild state.
+        UsageAggregation managedAggregation = entityManager.find(UsageAggregation.class, locked.id());
+        if (managedAggregation != null) {
+            entityManager.refresh(managedAggregation);
+        }
+
         UsageAggregationResponse response = new UsageAggregationResponse(
                 locked.id(),
                 organizationId,
@@ -352,6 +381,65 @@ public class AggregationTransactionalExecutor {
         ));
 
         return response;
+    }
+
+    private AggregationAccumulator accumulateWindow(
+            UUID organizationId,
+            UUID customerId,
+            MetricDefinition metric,
+            List<MetricFilter> filters,
+            AggregationWindow window
+    ) {
+        AggregationAccumulator accumulator = new AggregationAccumulator(metric, filters);
+        Instant cursorTs = null;
+        UUID cursorId = null;
+        int chunkSize = properties.recomputeChunkSize();
+        while (true) {
+            List<AggregatableUsageRecord> page = aggregationStore.fetchWindowEventsPage(
+                    organizationId, customerId, metric.getId(), metric.getSourceMetricCode(),
+                    window.windowStart(), window.windowEnd(), cursorTs, cursorId, chunkSize);
+            if (page.isEmpty()) {
+                break;
+            }
+            for (AggregatableUsageRecord rec : page) {
+                accumulator.accumulate(rec);
+                cursorTs = rec.eventTimestamp();
+                cursorId = rec.eventId();
+            }
+            if (page.size() < chunkSize) {
+                break;
+            }
+        }
+        return accumulator;
+    }
+
+    private boolean rebuildIsNoOp(
+            JdbcAggregationStore.LockedAggregationRow locked,
+            AggregationAccumulator accumulator,
+            MetricDefinition metric
+    ) {
+        if (locked.sourceVersion() != metric.getVersion()) {
+            return false;
+        }
+        if (locked.eventCount() != accumulator.getEventCount()) {
+            return false;
+        }
+        if (!sameDecimal(locked.aggregatedValue(), accumulator.getAggregatedValue())) {
+            return false;
+        }
+        return Objects.equals(locked.latestValueText(), accumulator.getLatestValueText())
+                && Objects.equals(locked.latestValueType(), accumulator.getLatestValueType())
+                && Objects.equals(locked.firstEventTimestamp(), accumulator.getFirstEventTimestamp())
+                && Objects.equals(locked.lastEventTimestamp(), accumulator.getLastEventTimestamp())
+                && Objects.equals(locked.latestEventTimestamp(), accumulator.getLatestEventTimestamp())
+                && Objects.equals(locked.latestEventId(), accumulator.getLatestEventId());
+    }
+
+    private boolean sameDecimal(BigDecimal left, BigDecimal right) {
+        if (left == null || right == null) {
+            return left == right;
+        }
+        return left.compareTo(right) == 0;
     }
 
     private List<ReconciliationMismatchDto> detectMismatch(

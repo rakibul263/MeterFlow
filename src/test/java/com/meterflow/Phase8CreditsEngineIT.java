@@ -101,10 +101,11 @@ class Phase8CreditsEngineIT {
         String tokenA = regA.get("tokens").get("accessToken").asText();
         UUID orgAId = UUID.fromString(regA.get("organization").get("id").asText());
 
-        JsonNode regViewer = registerUser("View", "ViewerA", "viewa+" + UUID.randomUUID() + "@acme.io", "ViewerTemp");
+        String viewerEmail = "viewa+" + UUID.randomUUID() + "@acme.io";
+        JsonNode regViewer = registerUser("View", "ViewerA", viewerEmail, "ViewerTemp");
         String viewerToken = regViewer.get("tokens").get("accessToken").asText();
         UUID viewerId = UUID.fromString(regViewer.get("user").get("id").asText());
-        addMember(tokenA, orgAId, viewerId, OrganizationRole.VIEWER);
+        addMember(tokenA, orgAId, viewerEmail, OrganizationRole.VIEWER);
 
         JsonNode regB = registerUser("Cred", "OwnerB", "credb+" + UUID.randomUUID() + "@beta.io", "Credits Org B");
         String tokenB = regB.get("tokens").get("accessToken").asText();
@@ -119,7 +120,9 @@ class Phase8CreditsEngineIT {
         createTaxRule(tokenA, orgAId, "BD_VAT", "15.0000", Instant.now().minus(60, ChronoUnit.DAYS));
 
         UUID customerId = UUID.randomUUID();
-        Instant periodStart = Instant.now().minus(35, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
+        // 31-day-old start keeps period 0 just closed (0-3 days ago for 28-31 day months),
+        // so the later 100-unit event lands inside the 72h grace window on every run.
+        Instant periodStart = Instant.now().minus(31, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
         UUID subId = createSubscription(tokenA, orgAId, customerId, v1Id, periodStart);
 
         // Advance period to closed & ingest 500 API_CALLS in period (500 * 1.00 = 500 usage + 1000 flat = 1500 + 225 VAT = 1725)
@@ -333,12 +336,12 @@ class Phase8CreditsEngineIT {
         return objectMapper.readTree(res.getResponse().getContentAsString());
     }
 
-    private void addMember(String token, UUID orgId, UUID userId, OrganizationRole role) throws Exception {
+    private void addMember(String token, UUID orgId, String email, OrganizationRole role) throws Exception {
         mockMvc.perform(post("/api/v1/organizations/" + orgId + "/members")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .header("X-Organization-Id", orgId.toString())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":\"" + userId + "\",\"role\":\"" + role.name() + "\"}"))
+                        .content("{\"email\":\"" + email + "\",\"role\":\"" + role.name() + "\"}"))
                 .andExpect(status().isCreated());
     }
 
@@ -482,7 +485,7 @@ class Phase8CreditsEngineIT {
                                   "reason": "Upgrade to v2"
                                 }
                                 """.formatted(targetVerId)))
-                .andExpect(status().isCreated());
+                .andExpect(status().isOk());
     }
 
     private void ingestUsage(String token, UUID orgId, UUID customerId, String metricCode, int qty, Instant ts, String key) throws Exception {

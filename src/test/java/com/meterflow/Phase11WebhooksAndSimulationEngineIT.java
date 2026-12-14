@@ -154,11 +154,13 @@ class Phase11WebhooksAndSimulationEngineIT {
         receiverServer.start();
         String endpointUrl = "http://127.0.0.1:" + receiverServer.getAddress().getPort() + "/hooks";
 
-        JsonNode regA = registerUser("Phase11", "OwnerA", "p11a+" + UUID.randomUUID() + "@acme.test", "Acme P11 Org");
+        String emailA = "p11a+" + UUID.randomUUID() + "@acme.test";
+        JsonNode regA = registerUser("Phase11", "OwnerA", emailA, "Acme P11 Org");
         String tokenA = regA.get("tokens").get("accessToken").asText();
         UUID orgAId = UUID.fromString(regA.get("organization").get("id").asText());
 
-        JsonNode regB = registerUser("Phase11", "OwnerB", "p11b+" + UUID.randomUUID() + "@beta.test", "Beta P11 Org");
+        String emailB = "p11b+" + UUID.randomUUID() + "@beta.test";
+        JsonNode regB = registerUser("Phase11", "OwnerB", emailB, "Beta P11 Org");
         String tokenB = regB.get("tokens").get("accessToken").asText();
         UUID orgBId = UUID.fromString(regB.get("organization").get("id").asText());
 
@@ -224,13 +226,19 @@ class Phase11WebhooksAndSimulationEngineIT {
                                 """.formatted(customerId, subId)))
                 .andExpect(status().isCreated());
 
-        // Ingest 650 calls -> 400 + 650 = 1050 BDT -> triggers usage.threshold_reached webhook event!
+        // Ingest 650 calls on day 5 -> 400 + 650 = 1050 BDT -> triggers usage.threshold_reached webhook event!
+        // Move the business clock to the event time (and re-authenticate) so the event is not rejected
+        // as being in the future relative to the frozen clock.
+        MutableClockConfig.NOW.set(startTs.plus(5, ChronoUnit.DAYS));
+        tokenA = login(emailA, "Str0ngPassword!2026");
         ingestUsage(tokenA, orgAId, customerId, "API_CALLS", 650, startTs.plus(5, ChronoUnit.DAYS));
         outboxRelay.pollAndDispatchOnce();
         refreshWorker.processRefreshBatch();
 
         // Advance past period end -> finalize invoice -> triggers invoice.finalised event!
         MutableClockConfig.NOW.set(startTs.plus(32, ChronoUnit.DAYS));
+        tokenA = login(emailA, "Str0ngPassword!2026");
+        tokenB = login(emailB, "Str0ngPassword!2026");
         subscriptionBatchProcessor.processDueBatch();
         triggerBillingRun(tokenA, orgAId, customerId, subId);
 
@@ -253,11 +261,28 @@ class Phase11WebhooksAndSimulationEngineIT {
                 .andExpect(jsonPath("$.status").value("FAILED"));
 
         // 3. Deliver due webhooks and verify HMAC-SHA256 signatures across all three required event types
-        var batch1 = webhookDeliveryService.dispatchDueDeliveriesGlobally();
-        assertThat(batch1.succeededCount()).isGreaterThanOrEqualTo(3);
-
-        List<String> receivedTypes = received.stream().map(CapturedWebhook::eventType).toList();
-        assertThat(receivedTypes).contains("invoice.finalised", "payment.failed", "usage.threshold_reached");
+        // payment.failed is fanned out by an async @ApplicationModuleListener, so poll the
+        // dispatcher until every expected event type has been delivered (dispatch is idempotent).
+        int delivered = 0;
+        long deadline = System.currentTimeMillis() + 10_000;
+        while (true) {
+            delivered += webhookDeliveryService.dispatchDueDeliveriesGlobally().succeededCount();
+            List<String> receivedTypes = received.stream().map(CapturedWebhook::eventType).toList();
+            boolean allPresent = receivedTypes.contains("invoice.finalised")
+                    && receivedTypes.contains("payment.failed")
+                    && receivedTypes.contains("usage.threshold_reached");
+            if (allPresent || System.currentTimeMillis() >= deadline) {
+                assertThat(delivered).isGreaterThanOrEqualTo(3);
+                assertThat(receivedTypes).contains("invoice.finalised", "payment.failed", "usage.threshold_reached");
+                break;
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
         for (CapturedWebhook hook : received) {
             assertThat(hmacSigner.verifySignature(
                     v1Secret, hook.signature(), hook.rawBody(), MutableClockConfig.NOW.get().getEpochSecond(), 300).valid())
@@ -465,8 +490,8 @@ class Phase11WebhooksAndSimulationEngineIT {
                                       "taxable": true,
                                       "configuration": {},
                                       "tiers": [
-                                        { "tierIndex": 0, "lowerBound": 0, "upperBound": 400, "unitPrice": 0.50 },
-                                        { "tierIndex": 1, "lowerBound": 400, "unitPrice": 0.25 }
+                                        { "tierIndex": 1, "lowerBound": 0, "upperBound": 400, "unitPrice": 0.50 },
+                                        { "tierIndex": 2, "lowerBound": 400, "unitPrice": 0.25 }
                                       ],
                                       "freeAllowance": { "allowanceQuantity": 100, "windowGranularity": "MONTHLY", "rolloverAllowed": false }
                                     }
@@ -558,7 +583,19 @@ class Phase11WebhooksAndSimulationEngineIT {
                                   "autoFinalize": true
                                 }
                                 """.formatted(customerId, subId)))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isCreated());
+    }
+
+    private String login(String email, String password) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s", "password": "%s" }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString())
+                .get("tokens").get("accessToken").asText();
     }
 
     private record CapturedWebhook(

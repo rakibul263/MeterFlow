@@ -150,17 +150,22 @@ class Phase7BillingEngineIT {
                 .andReturn();
         UUID subId = UUID.fromString(objectMapper.readTree(subRes.getResponse().getContentAsString()).get("id").asText());
 
-        // Mid-period immediate upgrade creates Phase 6 ProrationAdjustment
+        // Mid-period immediate upgrade creates Phase 6 ProrationAdjustment. The subscription's
+        // period 0 has already ended (started 40 days ago), so anchor the effective time inside
+        // that period instead of letting it default to "now" (which lies past periodEnd).
+        Instant changeEffectiveAt = periodStart.plus(5, ChronoUnit.DAYS);
         mockMvc.perform(post("/api/v1/subscriptions/" + subId + "/changes")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenA)
+                        .header("Idempotency-Key", "p7-change-1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "targetPlanVersionId": "%s",
                                   "timing": "IMMEDIATE",
-                                  "targetSeatCount": 1
+                                  "targetSeatCount": 1,
+                                  "effectiveAt": "%s"
                                 }
-                                """.formatted(proVerId)))
+                                """.formatted(proVerId, changeEffectiveAt)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.prorationAdjustment.netAdjustmentAmount").isNumber());
 

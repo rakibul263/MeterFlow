@@ -156,10 +156,19 @@ class Phase12UiSecurityAndControllerTest {
         when(reportingJdbcRepository.findCustomerIdsPage(orgId, null, null, 0, 1)).thenReturn(List.of(customerId));
         when(notificationQueryApi.countUnreadNotifications(orgId, customerId)).thenReturn(3L);
 
-        // Login with no CSRF token at all is rejected (session treated as expired)
+        // Login with missing CSRF token is denied with 403 (/forbidden), and invalid requested session redirects to /session-expired
         mockMvc.perform(post("/login")
                         .param("email", "viewer@acme.io")
                         .param("password", "ValidPassword123!"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/forbidden"));
+
+        mockMvc.perform(get("/admin")
+                        .with(req -> {
+                            req.setRequestedSessionId("expired-session-id");
+                            req.setRequestedSessionIdValid(false);
+                            return req;
+                        }))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/session-expired"));
 

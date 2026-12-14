@@ -34,7 +34,6 @@ import java.util.Map;
 import java.util.UUID;
 
 @Service
-@Transactional(readOnly = true)
 public class ReportingQueryService implements ReportingQueryApi {
 
     private final ReportingContextResolver contextResolver;
@@ -69,12 +68,14 @@ public class ReportingQueryService implements ReportingQueryApi {
         this.clockProvider = clockProvider;
     }
 
+    @Transactional(readOnly = true)
     public AdminOverviewResponse getAdminOverview(String orgHeader) {
         var tenant = contextResolver.resolveAdminReporting(orgHeader);
         return getAdminOverview(tenant.organizationId());
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AdminOverviewResponse getAdminOverview(UUID organizationId) {
         long totalCustomers = jdbcRepository.countDistinctCustomers(organizationId);
         Map<String, Long> subCounts = jdbcRepository.countSubscriptionsByStatus(organizationId);
@@ -119,6 +120,7 @@ public class ReportingQueryService implements ReportingQueryApi {
         );
     }
 
+    @Transactional(readOnly = true)
     public PagedResponse<CustomerDirectoryItemResponse> listCustomers(
             String orgHeader,
             String query,
@@ -131,6 +133,7 @@ public class ReportingQueryService implements ReportingQueryApi {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<CustomerDirectoryItemResponse> listCustomers(
             UUID organizationId,
             String query,
@@ -190,6 +193,7 @@ public class ReportingQueryService implements ReportingQueryApi {
         );
     }
 
+    @Transactional(readOnly = true)
     public List<UsageSeriesPointResponse> getUsageSeries(
             String orgHeader,
             UUID customerId,
@@ -202,6 +206,7 @@ public class ReportingQueryService implements ReportingQueryApi {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<UsageSeriesPointResponse> getUsageSeries(
             UUID organizationId,
             UUID customerId,

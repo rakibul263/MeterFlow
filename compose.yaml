@@ -20,7 +20,7 @@ services:
       - -c
       - timezone=UTC
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${DB_HOST_PORT:-15432}:5432"
     volumes:
       - meterflow_pgdata:/var/lib/postgresql/data
     mem_limit: 1024m
@@ -47,7 +47,7 @@ services:
       - --maxmemory-policy
       - allkeys-lru
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${REDIS_HOST_PORT:-16379}:6379"
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -81,6 +81,8 @@ services:
       REDIS_PORT: 6379
       REDIS_TIMEOUT: ${REDIS_TIMEOUT:-2s}
       METERFLOW_REDIS_ENABLED: ${METERFLOW_REDIS_ENABLED:-true}
+      METERFLOW_LIVESPEND_INLINE_EVENT_REFRESH_ENABLED: ${METERFLOW_LIVESPEND_INLINE_EVENT_REFRESH_ENABLED:-false}
+      METERFLOW_PAYMENTS_AUTO_COLLECT_ON_FINALIZATION: ${METERFLOW_PAYMENTS_AUTO_COLLECT_ON_FINALIZATION:-false}
       JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx1280m -Duser.timezone=UTC}
     ports:
       - "${SERVER_PORT:-8080}:8080"

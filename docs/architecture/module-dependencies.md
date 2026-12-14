@@ -89,13 +89,18 @@ flowchart TB
     WEBHOOK -. "Events: BudgetThresholdReached" .-> LIVESPEND
 
     REPORTING --> SHARED
+    REPORTING --> IDENTITY
     REPORTING --> CUSTOMER
     REPORTING --> CATALOGUE
     REPORTING --> METERING
     REPORTING --> SUBSCRIPTION
     REPORTING --> INVOICING
+    REPORTING --> CREDITS
+    REPORTING --> LIVESPEND
     REPORTING --> PAYMENTS
+    REPORTING --> NOTIFICATION
     REPORTING --> WEBHOOK
+    REPORTING --> SIMULATION
 ```
 
 > **Cycle Prevention Highlight**: Notice the Layer 5 boundary of `payments`: after Phase 8 separated `credits` above `invoicing`, Phase 10 removed the unused `"payments::api"` placeholders from `subscription` and `invoicing` so `payments` sits cleanly alongside `livespend`, consuming `customer::api`, `subscription::api` (`SubscriptionDunningApi`), `invoicing::api` (`InvoiceQueryApi`, `InvoiceFinalizedEvent`), and `credits::api` (`CreditQueryApi`, credit settlement events) while `notification`, `webhook`, and `reporting` depend purely upward on `payments::api`. Zero module cycles exist (`ModularityTests` + `ArchitectureRulesTest` verified).
@@ -225,10 +230,10 @@ flowchart TB
 - **Dependencies**: `shared::{api, domain, exception}`, `customer::api`, `invoicing::api`, `payments::api`, `livespend::api`. *(Refined in Phase 11 to connect `livespend::api` cleanly alongside `invoicing::api` and `payments::api` with zero cycles.)*
 - **Forbidden Dependencies**: `catalogue`, `metering`, `subscription`, `credits`, `identity`, `notification`, `simulation`, `reporting`.
 
-### 12. `reporting`
-- **Responsibilities**: Read-only aggregate financial, usage, dunning, and webhook operational reporting queries + Thymeleaf UI presentation orchestration (Phase 12).
-- **Owned Entities**: None (executes read-only projection queries against module APIs / read views).
-- **Public Interfaces**: `ReportingQueryApi`, UI MVC controllers (Phase 12).
+### 12. `reporting` (Phase 12 Reporting & UI Layer)
+- **Responsibilities**: Read-only cross-module financial, customer directory, Customer 360, usage-series, and portal summary queries (`ReportingController`, `ReportingQueryService`, `ReportingJdbcRepository`), plus server-rendered Spring Boot MVC + Thymeleaf Admin Dashboard (`/admin/**`), Customer Portal (`/portal/**`), and browser session auth/context orchestration (`UiAuthController`, `AdminPortalController`, `CustomerPortalController`, `UiSessionContextService`, `UiMvcExceptionHandler`).
+- **Owned Entities**: None (executes strictly read-only JDBC projection queries and delegates to upstream `::api` contracts without adding mutable tables or bypassing service validations).
+- **Public Interfaces**: `ReportingQueryApi`, `ReportingController`, `UiAuthController`, `AdminPortalController`, `CustomerPortalController`.
 - **Events Published / Consumed**: None.
-- **Dependencies**: `shared`, `customer`, `catalogue`, `metering`, `subscription`, `invoicing`, `payments`, `webhook`.
-- **Forbidden Dependencies**: Must never invoke write/mutating domain commands on financial ledgers.
+- **Dependencies**: `shared::{api, domain, exception}`, `identity::api` (`UiAuthenticationApi`), `customer::api`, `catalogue::api`, `metering::api`, `subscription::api`, `invoicing::api`, `credits::api`, `livespend::api`, `payments::api`, `notification::api`, `webhook::api`, `simulation::api`.
+- **Forbidden Dependencies**: Must never access internal packages (`domain`, `application`, `infrastructure`) of other business modules, and must never re-implement billing, pricing, aggregation, or credit ledger math.

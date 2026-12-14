@@ -98,9 +98,9 @@ public class ReportingJdbcRepository {
     public Map<CurrencyCode, BigDecimal> sumOutstandingPayablesByCurrency(UUID organizationId, UUID customerId) {
         Map<CurrencyCode, BigDecimal> totals = new EnumMap<>(CurrencyCode.class);
         MapSqlParameterSource params = new MapSqlParameterSource("orgId", organizationId);
-        String customerClause = "";
+        String customerClause = " ";
         if (customerId != null) {
-            customerClause = " AND customer_id = :custId";
+            customerClause = " AND customer_id = :custId ";
             params.addValue("custId", customerId);
         }
         jdbc.query("""

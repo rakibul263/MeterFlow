@@ -113,12 +113,14 @@ class Phase10PaymentsAndDunningEngineIT {
 
     @Test
     void verifiesDunningDay1Day3Day7ClockTravelConcurrencyIdempotencyAndTenantIsolation() throws Exception {
-        JsonNode regA = registerUser("Pay", "Owner", "payowner+" + UUID.randomUUID() + "@acme.test", "Acme Pay Org");
-        String tokenA = regA.get("accessToken").asText();
+        String emailA = "payowner+" + UUID.randomUUID() + "@acme.test";
+        JsonNode regA = registerUser("Pay", "Owner", emailA, "Acme Pay Org");
+        String tokenA = regA.get("tokens").get("accessToken").asText();
         UUID orgAId = UUID.fromString(regA.get("organization").get("id").asText());
 
-        JsonNode regB = registerUser("Other", "Owner", "payother+" + UUID.randomUUID() + "@beta.test", "Beta Pay Org");
-        String tokenB = regB.get("accessToken").asText();
+        String emailB = "payother+" + UUID.randomUUID() + "@beta.test";
+        JsonNode regB = registerUser("Other", "Owner", emailB, "Beta Pay Org");
+        String tokenB = regB.get("tokens").get("accessToken").asText();
         UUID orgBId = UUID.fromString(regB.get("organization").get("id").asText());
 
         UUID customerId = UUID.randomUUID();
@@ -129,6 +131,10 @@ class Phase10PaymentsAndDunningEngineIT {
         // Advance past period end -> close period -> generate & finalize invoice
         Instant tInvoice = MutableClockConfig.NOW.get().plus(32, ChronoUnit.DAYS);
         MutableClockConfig.NOW.set(tInvoice);
+        // Access tokens are validated against the same business clock, so re-authenticate
+        // after the deterministic clock travel instead of reusing the now-expired token.
+        tokenA = login(emailA, "Str0ngPassword!2026");
+        tokenB = login(emailB, "Str0ngPassword!2026");
         subscriptionBatchProcessor.processDueBatch();
         triggerBillingRun(tokenA, orgAId, customerId, subId);
 
@@ -197,6 +203,7 @@ class Phase10PaymentsAndDunningEngineIT {
         // Advance Day 7 -> exhausts retry policy & suspends customer account + subscription
         MutableClockConfig.NOW.set(tFail.plus(7, ChronoUnit.DAYS));
         assertThat(dunningService.runDueRetriesGlobally().suspendedCount()).isEqualTo(1);
+        tokenA = login(emailA, "Str0ngPassword!2026");
 
         mockMvc.perform(get("/api/v1/customers/" + customerId + "/payment-account")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenA)
@@ -241,6 +248,18 @@ class Phase10PaymentsAndDunningEngineIT {
 
         assertThat(notificationRepository.countUnread(orgAId, customerId)).isGreaterThan(0L);
         assertThat(outboxRepository.findAll()).isNotEmpty();
+    }
+
+    private String login(String email, String password) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s", "password": "%s" }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString())
+                .get("tokens").get("accessToken").asText();
     }
 
     private JsonNode registerUser(String first, String last, String email, String orgName) throws Exception {
@@ -353,7 +372,7 @@ class Phase10PaymentsAndDunningEngineIT {
                                   "autoFinalize": true
                                 }
                                 """.formatted(customerId, subId)))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isCreated());
     }
 }
 

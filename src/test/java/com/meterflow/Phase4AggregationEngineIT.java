@@ -244,7 +244,8 @@ class Phase4AggregationEngineIT {
 
     @Test
     void concurrentUpdatesIdempotentReplayLateCorrectionAndReconciliationWorkSafely() throws Exception {
-        JsonNode reg = registerUser("Conc", "Owner", "conc+" + UUID.randomUUID() + "@acme.io", "Conc Org");
+        String email = "conc+" + UUID.randomUUID() + "@acme.io";
+        JsonNode reg = registerUser("Conc", "Owner", email, "Conc Org");
         String token = reg.get("tokens").get("accessToken").asText();
         UUID orgId = UUID.fromString(reg.get("organization").get("id").asText());
         UUID customerId = UUID.randomUUID();
@@ -254,8 +255,11 @@ class Phase4AggregationEngineIT {
         Instant periodClose = dayBase.plus(Duration.ofHours(6));
         MutableTimeAndBoundaryHooks.PERIOD_CLOSE.set(periodClose);
 
-        // Ingest 4 on-time events (quantity=10 each) with FIXED_CLOCK before periodClose
+        // Ingest 4 on-time events (quantity=10 each) with FIXED_CLOCK before periodClose.
+        // Access tokens are validated against the same business clock, so re-authenticate
+        // at the frozen time instead of reusing a token minted at a different instant.
         MutableTimeAndBoundaryHooks.FIXED_CLOCK.set(periodClose.minusSeconds(30));
+        token = login(email, "Strong-Member-Password-2026!");
         mockMvc.perform(post("/api/v1/usage/events/batch")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -308,6 +312,7 @@ class Phase4AggregationEngineIT {
 
         // Now ingest a late event within 72h grace (event_timestamp in same day, ingested_at = periodClose + 24h)
         MutableTimeAndBoundaryHooks.FIXED_CLOCK.set(periodClose.plus(Duration.ofHours(24)));
+        token = login(email, "Strong-Member-Password-2026!");
         mockMvc.perform(post("/api/v1/usage/events/batch")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -404,6 +409,18 @@ class Phase4AggregationEngineIT {
                                         .andReturn().getResponse().getContentAsString())
                         .get("aggregatedValue").asText());
         assertThat(actual).isEqualByComparingTo(expectedVal);
+    }
+
+    private String login(String email, String password) throws Exception {
+        MvcResult res = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "email": "%s", "password": "%s" }
+                                """.formatted(email, password)))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(res.getResponse().getContentAsString())
+                .get("tokens").get("accessToken").asText();
     }
 
     private JsonNode registerUser(String first, String last, String email, String orgName) throws Exception {

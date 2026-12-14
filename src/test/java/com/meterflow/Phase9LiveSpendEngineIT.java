@@ -99,9 +99,10 @@ class Phase9LiveSpendEngineIT {
         String tokenA = regA.get("tokens").get("accessToken").asText();
         UUID orgAId = UUID.fromString(regA.get("organization").get("id").asText());
 
-        JsonNode regViewer = registerUser("View", "ViewerA", "viewa+" + UUID.randomUUID() + "@acme.io", "TempViewer");
+        String viewerEmail = "viewa+" + UUID.randomUUID() + "@acme.io";
+        JsonNode regViewer = registerUser("View", "ViewerA", viewerEmail, "TempViewer");
         String viewerToken = regViewer.get("tokens").get("accessToken").asText();
-        addMember(tokenA, orgAId, UUID.fromString(regViewer.get("user").get("id").asText()), OrganizationRole.VIEWER);
+        addMember(tokenA, orgAId, viewerEmail, OrganizationRole.VIEWER);
 
         JsonNode regB = registerUser("Spend", "OwnerB", "spendb+" + UUID.randomUUID() + "@beta.io", "Spend Org B");
         String tokenB = regB.get("tokens").get("accessToken").asText();
@@ -232,11 +233,11 @@ class Phase9LiveSpendEngineIT {
         return objectMapper.readTree(res.getResponse().getContentAsString());
     }
 
-    private void addMember(String token, UUID orgId, UUID userId, OrganizationRole role) throws Exception {
+    private void addMember(String token, UUID orgId, String email, OrganizationRole role) throws Exception {
         mockMvc.perform(post("/api/v1/organizations/" + orgId + "/members")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":\"" + userId + "\",\"role\":\"" + role.name() + "\"}"))
+                        .content("{\"email\":\"" + email + "\",\"role\":\"" + role.name() + "\"}"))
                 .andExpect(status().isCreated());
     }
 
@@ -384,6 +385,6 @@ class Phase9LiveSpendEngineIT {
                                   "autoFinalize": true
                                 }
                                 """.formatted(customerId, subId)))
-                .andExpect(status().isAccepted());
+                .andExpect(status().isCreated());
     }
 }

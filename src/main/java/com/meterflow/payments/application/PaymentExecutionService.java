@@ -39,6 +39,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -161,7 +162,14 @@ public class PaymentExecutionService implements PaymentQueryApi {
 
     /**
      * Automatically collects a newly finalized invoice when configured and payable > 0.
+     *
+     * <p>Runs with {@link Propagation#NOT_SUPPORTED} because this method is invoked from a
+     * transactional {@code @ApplicationModuleListener}. Suspending that outer transaction
+     * releases the invoice payment-status lock before {@link PaymentTransactionHelper}
+     * opens its own {@code REQUIRES_NEW} attempt transaction; otherwise the two
+     * transactions deadlock on the same invoice row.</p>
      */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void handleFinalizedInvoiceCollection(InvoiceFinalizedEvent event) {
         Optional<InvoicePaymentSummaryResponse> initial = standingCoordinator.syncInvoiceByCreditChange(
                 event.organizationId(), event.invoiceId(), "Invoice finalized");

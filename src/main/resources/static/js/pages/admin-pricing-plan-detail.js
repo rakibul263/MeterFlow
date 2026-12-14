@@ -73,7 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (tiersStr) {
         tiers = JSON.parse(tiersStr);
       }
-      const freeAllowance = allowStr ? { allowanceQuantity: Number(allowStr), windowGranularity: "BILLING_PERIOD", rolloverAllowed: false } : null;
+      const freeAllowance = allowStr ? { allowanceQuantity: Number(allowStr), windowGranularity: "MONTHLY", rolloverAllowed: false } : null;
 
       return {
         sortOrder: idx + 1,

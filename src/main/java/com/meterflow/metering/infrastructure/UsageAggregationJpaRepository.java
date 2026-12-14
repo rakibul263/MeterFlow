@@ -33,8 +33,8 @@ public interface UsageAggregationJpaRepository extends JpaRepository<UsageAggreg
               and (:customerId is null or a.customerId = :customerId)
               and (:metricId is null or a.metricDefinitionId = :metricId)
               and (:granularity is null or a.granularity = :granularity)
-              and (:windowStartFrom is null or a.windowStart >= :windowStartFrom)
-              and (:windowEndTo is null or a.windowEnd <= :windowEndTo)
+              and (cast(:windowStartFrom as timestamp) is null or a.windowStart >= :windowStartFrom)
+              and (cast(:windowEndTo as timestamp) is null or a.windowEnd <= :windowEndTo)
             order by a.windowStart desc, a.calculatedAt desc
             """)
     Page<UsageAggregation> searchTenantAggregations(

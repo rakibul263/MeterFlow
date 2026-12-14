@@ -66,13 +66,6 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                        .invalidSessionStrategy((request, response) -> {
-                            if (isApiOrActuatorRequest(request)) {
-                                response.setStatus(401);
-                            } else {
-                                response.sendRedirect("/session-expired");
-                            }
-                        })
                 )
                 .requestCache(cache -> cache.requestCache(htmlOnlyRequestCache))
                 .httpBasic(httpBasic -> httpBasic.disable())
@@ -155,7 +148,15 @@ public class SecurityConfig {
 
     private static boolean isApiOrActuatorRequest(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        return uri != null && (uri.startsWith("/api/") || uri.startsWith("/actuator/"));
+        if (uri == null) {
+            return false;
+        }
+        // API docs and Swagger UI are machine-facing; answer unauthenticated access with 401
+        // instead of redirecting to the HTML login page (and stay 401 when disabled in prod).
+        return uri.startsWith("/api/")
+                || uri.startsWith("/actuator/")
+                || uri.startsWith("/v3/api-docs")
+                || uri.startsWith("/swagger-ui");
     }
 
     private static boolean isStaticOrAuthAsset(String uri) {

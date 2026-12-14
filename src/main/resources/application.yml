@@ -83,6 +83,14 @@ meterflow:
   database:
     timezone: UTC
     statement-timeout-ms: 15000
+  async:
+    # Bounded default executor for @Async and Spring Modulith event listeners. Keep this well
+    # below DB_POOL_MAX_SIZE so API requests and schedulers always have connections available.
+    core-pool-size: ${METERFLOW_ASYNC_CORE_POOL_SIZE:8}
+    max-pool-size: ${METERFLOW_ASYNC_MAX_POOL_SIZE:16}
+    queue-capacity: ${METERFLOW_ASYNC_QUEUE_CAPACITY:2000}
+    thread-name-prefix: meterflow-async-
+    await-termination-seconds: 30
   redis:
     enabled: ${METERFLOW_REDIS_ENABLED:true}
     default-ttl: PT120S
