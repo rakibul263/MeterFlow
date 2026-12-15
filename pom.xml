@@ -13,7 +13,7 @@
 
     <groupId>com.meterflow</groupId>
     <artifactId>meterflow</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <name>MeterFlow</name>
     <description>Enterprise Usage-Based Billing Engine built as a Spring Modulith Modular Monolith</description>
 
@@ -191,6 +191,15 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <!-- Publishes releases to GitHub Packages (mvn deploy with GITHUB_TOKEN). -->
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages — MeterFlow</name>
+            <url>https://maven.pkg.github.com/rakibul263/MeterFlow</url>
+        </repository>
+    </distributionManagement>
 
     <build>
         <plugins>

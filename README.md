@@ -59,6 +59,40 @@ The demo user owns the organization, so after signing in it can access **both** 
 
 > First time? Follow [Section 7 Quick Start](#7-quick-start-with-docker) and [Section 8 Seed the Demo Data](#8-seed-the-demo-data), then use the click-by-click tour in [Section 10](#10-click-by-click-walkthrough-admin-console--customer-portal).
 
+### Published Packages
+
+Every `v*` tag runs the [MeterFlow Release workflow](.github/workflows/release.yml), which runs the full test suite and then publishes:
+
+**Maven — GitHub Packages** (`com.meterflow:meterflow`):
+
+```xml
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/rakibul263/MeterFlow</url>
+  </repository>
+</repositories>
+
+<dependencies>
+  <dependency>
+    <groupId>com.meterflow</groupId>
+    <artifactId>meterflow</artifactId>
+    <version>1.0.0</version>
+  </dependency>
+</dependencies>
+```
+
+> GitHub Packages requires a `~/.m2/settings.xml` `<server>` entry with id `github` and a PAT with `read:packages` (the release workflow authenticates the same way with `GITHUB_TOKEN`).
+
+**Container — GitHub Container Registry** (the same image the Compose stack runs; it needs PostgreSQL + Redis, so pair it with this repo's `compose.yaml`):
+
+```bash
+docker pull ghcr.io/rakibul263/meterflow-app:1.0.0
+docker pull ghcr.io/rakibul263/meterflow-app:latest
+```
+
+**GitHub Release** — the executable Spring Boot JAR (`meterflow-<version>-exec.jar`) is attached to each [release](https://github.com/rakibul263/MeterFlow/releases/latest) together with auto-generated release notes.
+
 ---
 
 ## 2. What Problem Does MeterFlow Solve?
