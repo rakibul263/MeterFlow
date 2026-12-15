@@ -134,31 +134,53 @@ a:hover { text-decoration: underline; }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 16px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.mf-sidebar .mf-brand {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 .mf-brand-mark {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #FFFFFF;
+  /* Inherits the surrounding surface color: white on the dark sidebar,
+     --text-primary on light auth cards (previously hard-coded white, which
+     rendered the wordmark invisible on the login/register screens). */
+  color: inherit;
   font-weight: 700;
   font-size: 16px;
   letter-spacing: -0.02em;
+  min-width: 0;
+}
+
+.mf-brand-logo {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
 }
 
 .mf-brand-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
+  /* Auto-width pill so workspace/labels (ADMIN, PORTAL, BILLING, ONBOARDING)
+     are never clipped by the old fixed 28x28 box. */
+  min-width: 28px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
   background: #2563EB;
   color: #FFFFFF;
-  font-weight: 800;
-  font-size: 13px;
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .mf-workspace-pill {
@@ -253,23 +275,19 @@ a:hover { text-decoration: underline; }
   min-width: 0;
 }
 
-.mf-mobile-menu-btn {
+/* Higher specificity than .mf-btn (which sets display:inline-flex) so the
+   drawer toggle stays hidden on desktop and only appears under 820px. */
+.mf-btn.mf-mobile-menu-btn {
   display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  color: var(--text-primary);
 }
 
 .mf-breadcrumbs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  /* Block (not flex) so text-overflow actually ellipsizes; flex:1 lets it absorb
+     any leftover width and truncate cleanly instead of pushing the topbar-right
+     group into a second wrapped row. */
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 13px;
   color: var(--text-muted);
   white-space: nowrap;
@@ -286,6 +304,8 @@ a:hover { text-decoration: underline; }
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  /* Keep Alerts/Sign out on one row; the breadcrumb absorbs the slack. */
+  flex-shrink: 0;
 }
 
 .mf-org-switch {
@@ -685,14 +705,18 @@ dialog.mf-dialog::backdrop {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: var(--bg-canvas);
+  background:
+    radial-gradient(1100px 560px at 12% -12%, rgba(37, 99, 235, 0.14), transparent 62%),
+    radial-gradient(900px 520px at 112% 112%, rgba(29, 78, 216, 0.12), transparent 58%),
+    var(--bg-canvas);
 }
 .mf-auth-card {
   width: min(440px, 100%);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+  border-top: 3px solid #2563EB;
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
   padding: 28px;
 }
 
@@ -740,15 +764,24 @@ dialog.mf-dialog::backdrop {
     z-index: 120;
   }
   .mf-sidebar.is-open { left: 0; }
-  .mf-mobile-menu-btn { display: inline-flex; }
-  .mf-topbar { padding: 0 14px; }
+  .mf-btn.mf-mobile-menu-btn { display: inline-flex; }
+  .mf-topbar {
+    padding: 0 14px;
+    /* Auto height so wrapped rows can never be clipped by the fixed 60px bar. */
+    height: auto;
+    min-height: var(--topbar-height);
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  /* The org switcher and email chip don't fit beside Menu/breadcrumb/Alerts at
+     phone widths; hiding them keeps the mobile topbar to one clean row. */
+  .mf-org-switch, .mf-user-chip { display: none; }
   .mf-main { padding: 16px; }
   .mf-grid-3, .mf-grid-2, .mf-form-grid, .mf-dl { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
   .mf-grid-4 { grid-template-columns: 1fr; }
-  .mf-org-switch select { max-width: 145px; }
   .mf-page-title { font-size: 19px; }
   .mf-btn { min-height: 40px; }
 }

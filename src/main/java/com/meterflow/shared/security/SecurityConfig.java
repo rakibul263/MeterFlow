@@ -107,7 +107,9 @@ public class SecurityConfig {
                             "/error/**",
                             "/css/**",
                             "/js/**",
+                            "/images/**",
                             "/favicon.ico",
+                            "/favicon.svg",
                             "/actuator/health",
                             "/actuator/health/**"
                     ).permitAll();
@@ -121,6 +123,10 @@ public class SecurityConfig {
                         auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                     }
                     auth.requestMatchers("/actuator/**").authenticated();
+                    // Admin console and customer portal are session-authenticated only.
+                    // Role enforcement happens in UiSessionContextService (VIEWER users are
+                    // denied admin via AccessDeniedException -> /forbidden).
+                    auth.requestMatchers("/admin", "/admin/**", "/portal", "/portal/**").authenticated();
                     auth.anyRequest().authenticated();
                 })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -165,7 +171,9 @@ public class SecurityConfig {
         }
         return uri.startsWith("/css/")
                 || uri.startsWith("/js/")
+                || uri.startsWith("/images/")
                 || uri.equals("/favicon.ico")
+                || uri.equals("/favicon.svg")
                 || uri.equals("/login")
                 || uri.equals("/register")
                 || uri.equals("/unauthorized")

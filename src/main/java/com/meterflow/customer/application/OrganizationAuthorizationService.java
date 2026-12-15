@@ -101,7 +101,22 @@ public class OrganizationAuthorizationService implements OrganizationAccessApi {
     @Transactional(readOnly = true)
     public Optional<OrganizationSummary> findOrganization(UUID organizationId) {
         return organizationRepository.findById(organizationId)
-                .map(org -> toSummary(org, null));
+                .map(org -> toSummary(org, resolveCurrentRole(organizationId)));
+    }
+
+    /**
+     * Resolves the caller's membership role for an organization, or {@code null} when the
+     * caller is unauthenticated or not an active member. Previously this always returned
+     * {@code null}, which made role-based home redirects fall back to VIEWER and sent
+     * OWNER/ADMIN users to the customer portal after login.
+     */
+    private OrganizationRole resolveCurrentRole(UUID organizationId) {
+        return currentActorAccessor.getOptionalActor()
+                .flatMap(actor -> membershipRepository
+                        .findByOrganizationIdAndUserId(organizationId, actor.userId())
+                        .filter(membership -> membership.getStatus() == MembershipStatus.ACTIVE))
+                .map(OrganizationMembership::getRole)
+                .orElse(null);
     }
 
     public static OrganizationSummary toSummary(Organization org, OrganizationRole myRole) {

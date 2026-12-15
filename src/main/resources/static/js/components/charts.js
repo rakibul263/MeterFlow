@@ -43,8 +43,16 @@ window.MeterFlowCharts = (function () {
 
     const numeric = values.map((v) => Number(v) || 0);
     const maxVal = Math.max(1, ...numeric);
-    const pad = { top: 20, right: 16, bottom: 40, left: 56 };
-    const plotW = width - pad.left - pad.right;
+    const count = labels.length;
+    const plotW = width - 56 - 16;
+    const slotW = plotW / count;
+    // Horizontal character budget per label (11px font ≈ 6.2px/char). When a
+    // single row cannot fit a readable label, labels alternate between two rows
+    // so each label gets twice the horizontal room — never overlapping.
+    const hChars = Math.max(3, Math.floor((slotW - 8) / 6.2));
+    const staggered = hChars < 12;
+    const maxChars = staggered ? Math.max(6, Math.floor((slotW * 2 - 10) / 6.2)) : hChars;
+    const pad = { top: 20, right: 16, bottom: staggered ? 46 : 40, left: 56 };
     const plotH = height - pad.top - pad.bottom;
 
     ctx.clearRect(0, 0, width, height);
@@ -64,8 +72,6 @@ window.MeterFlowCharts = (function () {
       ctx.fillText(tick >= 1000 ? Math.round(tick).toLocaleString() : tick.toFixed(tick % 1 === 0 ? 0 : 2), pad.left - 8, y + 4);
     }
 
-    const count = labels.length;
-    const slotW = plotW / count;
     const barW = Math.min(44, Math.max(12, slotW * 0.56));
 
     labels.forEach((lbl, idx) => {
@@ -75,12 +81,30 @@ window.MeterFlowCharts = (function () {
       const y = pad.top + plotH - barH;
 
       ctx.fillStyle = "#1E40AF";
-      ctx.fillRect(x, y, barW, barH);
+      if (typeof ctx.roundRect === "function") {
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, Math.max(barH, 2), [4, 4, 0, 0]);
+        ctx.fill();
+      } else {
+        ctx.fillRect(x, y, barW, Math.max(barH, 2));
+      }
+
+      // Value label above the bar (only when it fits comfortably).
+      if (barW >= 26) {
+        ctx.fillStyle = "#334155";
+        ctx.textAlign = "center";
+        const valueLabel = val >= 1000 ? Math.round(val).toLocaleString() : String(val);
+        if (ctx.measureText(valueLabel).width <= slotW - 4) {
+          ctx.fillText(valueLabel, x + barW / 2, y - 6);
+        }
+      }
 
       ctx.fillStyle = "#475569";
+      const text = String(lbl);
+      const shortLbl = text.length > maxChars ? text.slice(0, maxChars - 1) + "…" : text;
       ctx.textAlign = "center";
-      const shortLbl = String(lbl).length > 12 ? String(lbl).slice(0, 11) + "…" : String(lbl);
-      ctx.fillText(shortLbl, x + barW / 2, height - 14);
+      const labelY = staggered && idx % 2 === 1 ? height - 29 : height - 13;
+      ctx.fillText(shortLbl, x + barW / 2, labelY);
     });
   }
 

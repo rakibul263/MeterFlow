@@ -401,9 +401,9 @@ After the seeder finishes, incomplete event publications should be `0` and no ru
 2. Enter **Email** `demo@meterflow.dev` and **Password** `MeterFlow#2026!`.
 3. Click **Sign in**.
 
-You land in the **Customer Portal** (`/portal`) because the demo owner is a customer-scoped owner. The left sidebar shows the workspace switcher.
+You land in the **Admin Console** (`/admin`) because the demo owner has the `OWNER` role, which is authorized for admin. The left sidebar shows the workspace switcher.
 
-> Click **Switch to Admin Console** at the top of the sidebar (`/admin`) to access the platform administration workspace. From admin, **Switch to Customer Portal** returns you.
+> Click **Switch to Customer Portal** at the top of the sidebar (`/portal`) to access the customer-scoped workspace. From the portal, **Switch to Admin Console** returns you. (Users whose only role is `VIEWER` land in the Customer Portal instead and are denied admin access with a `/forbidden` redirect.)
 
 ### Step 2 — Admin Console Tour (sidebar groups)
 

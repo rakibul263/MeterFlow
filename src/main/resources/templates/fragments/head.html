@@ -4,6 +4,8 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title th:text="${pageTitle != null ? pageTitle + ' · MeterFlow' : 'MeterFlow'}">MeterFlow</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}"/>
+    <meta name="theme-color" content="#0F172A"/>
     <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
     <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
     <meta th:if="${ctx != null and ctx.activeOrganizationId != null}" name="mf-org-id" th:content="${ctx.activeOrganizationId}"/>
