@@ -1,8 +1,10 @@
 # MeterFlow
 
+[![MeterFlow CI](https://github.com/rakibul263/MeterFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/rakibul263/MeterFlow/actions/workflows/ci.yml)
+
 **Enterprise Usage-Based Billing Engine for SaaS and API Products**
 
-MeterFlow is a multi-tenant, usage-based billing platform built with **Java 21**, **Spring Boot 4.0.10**, **Spring Modulith 2.0.8**, **Spring Batch**, **PostgreSQL 17**, **Flyway**, **Redis 7**, and **Thymeleaf + Chart.js**. It covers the full meter-to-cash lifecycle in **BDT** and **USD**:
+MeterFlow is a multi-tenant, usage-based billing platform built with **Java 21**, **Spring Boot 4.0.10**, **Spring Modulith 2.0.8**, **Spring Batch**, **PostgreSQL 17**, **Flyway**, **Redis 7**, and **Thymeleaf + vanilla JavaScript (zero-dependency canvas charts)**. It covers the full meter-to-cash lifecycle in **BDT** and **USD**:
 
 > **Ingest usage → aggregate exactly → price with immutable plan versions → bill subscriptions in batch → finalize invoices with VAT → apply prepaid credits → collect payments with dunning → deliver HMAC-signed webhooks → monitor live spend and budgets → simulate alternative pricing.**
 
@@ -94,7 +96,7 @@ MeterFlow implements all of these as a **modular monolith** (`14` acyclic module
 | **Payments & Dunning** | Mock payment provider, full and partial payments, idempotent payment attempts, Day `1/3/7` dunning retries, payment standing (`ACTIVE` → `SUSPENDED`), write-off, hold/release. |
 | **Webhooks** | HMAC-SHA256 signed deliveries, secret rotation with grace period, SSRF and DNS-rebinding protection, delivery attempts, retries with exponential backoff, replay, dead-letter state. |
 | **Pricing Simulator** | Read-only historical comparison of an actual finalized invoice against an alternative published plan version, including tax comparison and revision drift detection. |
-| **Web UI** | Thymeleaf Admin Console (`17` routes) and Customer Portal (`12` routes) with session auth, CSRF protection, RBAC-aware controls, Chart.js charts, responsive layout. |
+| **Web UI** | Thymeleaf Admin Console (`17` routes) and Customer Portal (`12` routes) with session auth, CSRF protection, RBAC-aware controls, accessible canvas charts with table fallbacks, responsive layout. |
 
 ---
 
@@ -209,7 +211,7 @@ flowchart LR
 | Database | PostgreSQL 17 (Flyway migrations `V1`–`V12`) |
 | Cache | Redis 7 |
 | API docs | Springdoc OpenAPI / Swagger UI (dev & local profiles) |
-| Web UI | Thymeleaf, vanilla JavaScript modules, Chart.js, custom CSS design system |
+| Web UI | Thymeleaf, vanilla JavaScript modules, zero-dependency canvas charts, custom CSS design system |
 | Build | Maven Wrapper (`./mvnw`), multi-stage Dockerfile (Eclipse Temurin 21 JDK → JRE) |
 | Testing | JUnit 5, Mockito, Testcontainers (PostgreSQL + Redis), ArchUnit, Spring Modulith verification |
 | Demo seeding | Python 3.9+ standard library script (`scripts/demo-data/seed_demo_data.py`) |
