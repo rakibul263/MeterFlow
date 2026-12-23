@@ -26,9 +26,9 @@ USER meterflow
 
 EXPOSE 8080
 
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:InitialRAMPercentage=35.0 -XX:MaxRAMPercentage=70.0 -Duser.timezone=UTC"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=55.0 -Duser.timezone=UTC"
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
-    CMD curl -fsS http://localhost:8080/actuator/health/readiness || exit 1
+    CMD curl -fsS "http://localhost:${SERVER_PORT:-${PORT:-8080}}/actuator/health/readiness" || exit 1
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

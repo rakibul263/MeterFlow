@@ -1,0 +1,55 @@
+# Render Blueprint for free-tier MeterFlow deployment (512 MB RAM web + free Key Value Redis)
+# Pair with a free NeonDB PostgreSQL 17 database (use direct non-pooler host for Flyway + Spring Batch).
+services:
+  - type: web
+    name: meterflow
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: DB_POOL_MAX_SIZE
+        value: "5"
+      - key: DB_POOL_MIN_IDLE
+        value: "1"
+      - key: METERFLOW_REDIS_ENABLED
+        value: "true"
+      - key: SPRING_DATA_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: meterflow-redis
+          property: connectionString
+      - key: METERFLOW_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: METERFLOW_JWT_SECRET
+        generateValue: true
+      - key: METERFLOW_WEBHOOK_ENCRYPTION_KEY
+        generateValue: true
+      - key: METERFLOW_ASYNC_CORE_POOL_SIZE
+        value: "2"
+      - key: METERFLOW_ASYNC_MAX_POOL_SIZE
+        value: "4"
+      - key: METERFLOW_BILLING_BATCH_PARTITIONS
+        value: "2"
+      - key: METERFLOW_BILLING_BATCH_WORKER_THREADS
+        value: "2"
+      - key: METERFLOW_LIVESPEND_INLINE_EVENT_REFRESH_ENABLED
+        value: "false"
+      - key: METERFLOW_PAYMENTS_AUTO_COLLECT_ON_FINALIZATION
+        value: "false"
+      - key: JAVA_OPTS
+        value: "-XX:+UseContainerSupport -Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss256k -Duser.timezone=UTC"
+
+  - type: keyvalue
+    name: meterflow-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
