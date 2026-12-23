@@ -1,10 +1,11 @@
 # Render Blueprint for free-tier MeterFlow deployment (512 MB RAM web + free Key Value Redis)
-# Pair with a free NeonDB PostgreSQL 17 database (use direct non-pooler host for Flyway + Spring Batch).
+# Region set to ohio to co-locate with NeonDB us-east-2 for minimal latency and fast startup.
 services:
   - type: web
     name: meterflow
     runtime: docker
     dockerfilePath: ./Dockerfile
+    region: ohio
     plan: free
     healthCheckPath: /actuator/health/readiness
     envVars:
@@ -20,6 +21,10 @@ services:
         value: "5"
       - key: DB_POOL_MIN_IDLE
         value: "1"
+      - key: DB_CONNECTION_TIMEOUT_MS
+        value: "20000"
+      - key: JPA_DDL_AUTO
+        value: none
       - key: METERFLOW_REDIS_ENABLED
         value: "true"
       - key: SPRING_DATA_REDIS_URL
@@ -46,10 +51,11 @@ services:
       - key: METERFLOW_PAYMENTS_AUTO_COLLECT_ON_FINALIZATION
         value: "false"
       - key: JAVA_OPTS
-        value: "-XX:+UseContainerSupport -Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Xss256k -Duser.timezone=UTC"
+        value: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss256k -Duser.timezone=UTC"
 
   - type: keyvalue
     name: meterflow-redis
+    region: ohio
     plan: free
     maxmemoryPolicy: allkeys-lru
     ipAllowList: []

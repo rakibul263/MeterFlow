@@ -5,8 +5,15 @@ spring:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:20000}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
   data:
     redis:
+      repositories:
+        enabled: false
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
@@ -22,6 +29,9 @@ logging:
       console: logstash
 
 management:
+  health:
+    redis:
+      enabled: ${METERFLOW_REDIS_HEALTH_ENABLED:false}
   endpoints:
     web:
       exposure:
@@ -29,6 +39,9 @@ management:
   endpoint:
     health:
       show-details: when-authorized
+      group:
+        readiness:
+          include: ${METERFLOW_READINESS_INCLUDE:readinessState,db}
 
 springdoc:
   api-docs:
